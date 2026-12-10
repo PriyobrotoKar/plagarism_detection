@@ -19,7 +19,7 @@ Submissions + Template/Archive
  (GST, AST    (fine-tuned UniXcoder,
   hashing)     Siamese cosine)
    └────┬─────┘
-  Score Fusion  (XGBoost + isotonic calibration → probability per pair)
+  Score Fusion  (XGBoost + Platt calibration → probability per pair)
         │
    ┌────┴─────┐
  Collusion    Explainable report
@@ -42,11 +42,18 @@ Submissions + Template/Archive
 | 11 | [Evaluation, baselines & ablations](11_evaluation.md) | Results chapter | All | Apr–May |
 | 12 | [Packaging, CI, Docker, docs & pilot](12_packaging_and_release.md) | Impl. §Tech stack, Timeline row 8 | All | May |
 
+## Status (December 2026)
+
+All twelve stages are implemented, tested (141 tests, CI green) and documented in their files, with
+deviations from the plan recorded under **Deviations**. Headline results: `11_evaluation.md`.
+Open items that need the authors: Docker compose run on Linux, v1.0.0 release, course pilot, JPlag/Dolos
+runs, SOCO and departmental data, T11 (LLM paraphrase), and the LaTeX report/paper update.
+
 ## Conventions
 
 - Each stage file lists: **Goal**, **Inputs/dependencies**, **Tasks** (checklist), **Files produced**,
   **Acceptance criteria**. Tick tasks off (`- [x]`) as they are completed.
 - The core library is a Python package `codeplag` under `src/codeplag/` (report: "modular Python package").
-- Stages 00–02 and 04 need no GPU. Stage 05 training needs a ≥16 GB GPU (report Table "Hardware");
-  inference works on CPU.
+- Stages 00–02 and 04 need no GPU. Stage 05 training was planned for a ≥16 GB GPU; it ran on an
+  8 GB Apple M2 with a reduced configuration (see `05_semantic_stage.md`). Inference works on CPU.
 - Ordering: 00 → 01 → 02 → (03 ∥ 04 ∥ 05) → 06 → 07 → 08 → (09 → 10) → 11 → 12.
