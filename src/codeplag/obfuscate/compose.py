@@ -8,7 +8,7 @@ transform is tried, so the requested count is reached whenever enough transforms
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from codeplag.types import Language
 

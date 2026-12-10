@@ -19,7 +19,11 @@ import time
 from pathlib import Path
 
 from codeplag.config import StructuralConfig
-from codeplag.eval.synthetic import insert_dead_code_source, reorder_functions_source, stdlib_sources
+from codeplag.eval.synthetic import (
+    insert_dead_code_source,
+    reorder_functions_source,
+    stdlib_sources,
+)
 from codeplag.lexical import compare_pair
 from codeplag.preprocess import normalise
 from codeplag.structural import build_profile, score_pair
@@ -58,7 +62,7 @@ def main() -> None:
           f"(L_min={cfg.gst_min_match}, h_min={cfg.ast_min_height})\n")
     print(f"{'disguise':<22}{'lexical':>9}{'GST':>7}{'AST':>7}{'CF':>7}   (mean similarity)")
     for label, fs in rows.items():
-        m = lambda key: statistics.mean(x[key] for x in fs)  # noqa: E731
+        m = lambda key, fs=fs: statistics.mean(x[key] for x in fs)  # noqa: E731
         print(f"{label:<22}{m('lex'):>9.2f}{m('struct_gst'):>7.2f}{m('struct_ast_dice'):>7.2f}{m('struct_cf_similarity'):>7.2f}")
 
 

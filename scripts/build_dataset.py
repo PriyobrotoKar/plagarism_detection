@@ -13,18 +13,26 @@ BigCloneBench keeps its official CodeXGLUE splits (its functions have no problem
 from __future__ import annotations
 
 import argparse
-import os
 import collections
 import json
+import os
 import random
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from codeplag.data import (
+    Program,
+    build_pairs,
+    load_bigclonebench,
+    load_irplag,
+    load_jsonl,
+    load_poj104,
+    save_jsonl,
+    split_problems_by_dataset,
+)
 from codeplag.data.loaders import POJ104_PRELUDE
-from codeplag.data import (Program, build_pairs, load_bigclonebench, load_irplag, load_jsonl, load_poj104,
-                           save_jsonl, split_problems_by_dataset)
 from codeplag.obfuscate import Outcome, obfuscate, verify
 from codeplag.types import EXTENSIONS, Language
 

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
-from typing import Iterable, TypeVar
+from typing import TypeVar
 
 # Pair kinds
 OBFUSCATED = "obfuscated"        # (original, synthetic variant)            label 1

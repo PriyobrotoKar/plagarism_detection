@@ -1,9 +1,15 @@
 import pytest
 
 from codeplag.config import LexicalConfig
-from codeplag.lexical import ArchiveIndex, candidate_probability, choose_bands_rows, fingerprint_cohort, generate_candidates, lsh_threshold
-
 from codeplag.eval.synthetic import build_cohort
+from codeplag.lexical import (
+    ArchiveIndex,
+    candidate_probability,
+    choose_bands_rows,
+    fingerprint_cohort,
+    generate_candidates,
+    lsh_threshold,
+)
 
 
 @pytest.fixture(scope="module")
@@ -71,7 +77,7 @@ def test_archive_finds_copies_and_survives_save_load(synthetic, tmp_path):
 
     hits = 0
     whole_copies = [(pair, kind) for pair, kind in kinds.items() if kind != "partial_50"]
-    for (a, b), kind in whole_copies:
+    for (a, b), _kind in whole_copies:
         plag, orig = (a, b) if a.startswith("plag") else (b, a)
         matches = loaded.search(plag, fps[plag])
         if matches and matches[0].b == orig:

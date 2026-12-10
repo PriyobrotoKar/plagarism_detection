@@ -1,0 +1,52 @@
+# docker compose up --build    ->  dashboard on http://localhost:8080
+# Set CODEPLAG_API_TOKENS (comma-separated) in a .env file next to this file; instructors paste one
+# of them into the dashboard's token box.
+x-codeplag: &codeplag
+  build: .
+  environment:
+    CODEPLAG_DATABASE_URL: postgresql+psycopg://codeplag:codeplag@postgres:5432/codeplag
+    CODEPLAG_JOB_BACKEND: celery
+    CODEPLAG_BROKER_URL: redis://redis:6379/0
+    CODEPLAG_API_TOKENS: ${CODEPLAG_API_TOKENS:?set CODEPLAG_API_TOKENS in .env}
+    CODEPLAG_SEMANTIC: ${CODEPLAG_SEMANTIC:-1}
+  volumes:
+    - storage:/data                 # uploads, results, archives (shared by api and worker)
+    - ./models:/app/models:ro       # models/unixcoder-codeplag and models/fusion, if trained
+    - hf-cache:/models/hf
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  api:
+    <<: *codeplag
+    restart: unless-stopped
+  worker:
+    <<: *codeplag
+    command: ["celery", "--workdir", "backend", "-A", "app.worker", "worker", "--concurrency", "1", "--loglevel", "info"]
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: codeplag
+      POSTGRES_PASSWORD: codeplag
+      POSTGRES_DB: codeplag
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codeplag"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+volumes:
+  storage:
+  pg:
+  hf-cache:

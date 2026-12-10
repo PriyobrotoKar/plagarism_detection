@@ -3,7 +3,14 @@ from pathlib import Path
 
 import pytest
 
-from codeplag.obfuscate import Outcome, TRANSFORMS, generate_inputs, generate_variants, obfuscate, verify
+from codeplag.obfuscate import (
+    TRANSFORMS,
+    Outcome,
+    generate_inputs,
+    generate_variants,
+    obfuscate,
+    verify,
+)
 from codeplag.obfuscate.base import Source
 from codeplag.types import Language
 

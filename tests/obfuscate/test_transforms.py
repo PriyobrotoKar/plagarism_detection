@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from codeplag.obfuscate import TRANSFORMS, Outcome, Source, verify
-from codeplag.types import EXTENSIONS, Language
+from codeplag.types import Language
 
 SEEDS = Path(__file__).resolve().parent.parent / "fixtures" / "seeds"
 

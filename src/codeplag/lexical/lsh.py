@@ -113,7 +113,7 @@ class ArchiveIndex:
             pickle.dump({"version": _FORMAT_VERSION, "archive": self}, f)
 
     @classmethod
-    def load(cls, path: str | Path) -> "ArchiveIndex":
+    def load(cls, path: str | Path) -> ArchiveIndex:
         with open(path, "rb") as f:
             data = pickle.load(f)  # noqa: S301 - archive files are created locally by `save`
         if data.get("version") != _FORMAT_VERSION:

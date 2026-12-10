@@ -24,7 +24,7 @@ class FingerprintIndex:
         self.docs: dict[str, set[int]] = {}
 
     @classmethod
-    def build(cls, docs: dict[str, Iterable[int]], min_docs_for_idf: int = 10) -> "FingerprintIndex":
+    def build(cls, docs: dict[str, Iterable[int]], min_docs_for_idf: int = 10) -> FingerprintIndex:
         index = cls(min_docs_for_idf)
         for doc_id, hashes in docs.items():
             index.add(doc_id, hashes)

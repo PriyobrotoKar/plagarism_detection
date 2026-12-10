@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+data
+models
+storage
+experiments/results
+frontend
+notebooks

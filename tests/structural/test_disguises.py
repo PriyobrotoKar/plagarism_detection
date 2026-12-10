@@ -8,7 +8,11 @@ from pathlib import Path
 import pytest
 
 from codeplag.config import LexicalConfig, PreprocessConfig, StructuralConfig
-from codeplag.eval.synthetic import insert_dead_code_source, reorder_functions_source, stdlib_sources
+from codeplag.eval.synthetic import (
+    insert_dead_code_source,
+    reorder_functions_source,
+    stdlib_sources,
+)
 from codeplag.lexical import compare_pair, generate_candidates
 from codeplag.preprocess import normalise, preprocess_cohort
 from codeplag.structural import build_profile, score_candidates, score_pair

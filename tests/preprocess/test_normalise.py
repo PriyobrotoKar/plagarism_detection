@@ -1,8 +1,9 @@
+from pathlib import Path
+
 import pytest
 
 from codeplag.preprocess import normalise, normalise_text
 from codeplag.types import Language, SourceFile, Submission
-from pathlib import Path
 
 # Report Fig. "Token abstraction removes differences in identifiers, comments and layout".
 PY_ORIGINAL = """def total(arr):

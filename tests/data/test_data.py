@@ -3,13 +3,25 @@ import json
 import random
 import tarfile
 import zipfile
-from pathlib import Path
 
 import pytest
 
-from codeplag.data import (EASY_NEGATIVE, HARD_NEGATIVE, OBFUSCATED, PLAGIARISED, Anonymiser, Pair, Program,
-                           build_pairs, load_bigclonebench, load_irplag, load_jsonl, load_poj104, save_jsonl,
-                           split_problems, split_problems_by_dataset)
+from codeplag.data import (
+    EASY_NEGATIVE,
+    HARD_NEGATIVE,
+    OBFUSCATED,
+    PLAGIARISED,
+    Anonymiser,
+    Program,
+    build_pairs,
+    load_bigclonebench,
+    load_irplag,
+    load_jsonl,
+    load_poj104,
+    save_jsonl,
+    split_problems,
+    split_problems_by_dataset,
+)
 from codeplag.types import Language
 
 

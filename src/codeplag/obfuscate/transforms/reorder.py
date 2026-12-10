@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import itertools
 import random
 
 import tree_sitter as ts
@@ -159,7 +158,6 @@ def _c_t5(src: Source, rng: random.Random) -> list[Edit]:
         indent = src.line_indent(movable[0])
         edits.append(Edit(movable[0].start_byte, movable[0].start_byte, ("\n" + indent).join(protos) + "\n\n" + indent))
         perm = _derangement(movable, rng)
-        first = True
         for slot, item in zip(movable, perm):
             if slot is item:
                 continue
@@ -167,7 +165,6 @@ def _c_t5(src: Source, rng: random.Random) -> list[Edit]:
                 # Merge with the prototype insertion at the same offset.
                 proto = edits.pop(0)
                 edits.insert(0, Edit(slot.start_byte, slot.end_byte, proto.text + src.t(item)))
-                first = False
             else:
                 edits.append(Edit(slot.start_byte, slot.end_byte, src.t(item)))
     if src.language is Language.CPP:

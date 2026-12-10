@@ -9,7 +9,14 @@ Typical use::
 from .ast_hash import SubtreeIndex, dice, index_tree, matching_regions
 from .cf_skeleton import skeleton, skeleton_similarity
 from .gst import Tile, greedy_string_tiling, gst_features, match_lines, token_span_to_lines
-from .score import FEATURES, StructuralProfile, build_profile, build_profiles, score_candidates, score_pair
+from .score import (
+    FEATURES,
+    StructuralProfile,
+    build_profile,
+    build_profiles,
+    score_candidates,
+    score_pair,
+)
 
 __all__ = [
     "FEATURES",

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from importlib import import_module
 
 import tree_sitter as ts
@@ -17,13 +17,13 @@ _GRAMMAR_MODULES = {
 }
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_language(language: Language) -> ts.Language:
     module = import_module(_GRAMMAR_MODULES[language])
     return ts.Language(module.language())
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_parser(language: Language) -> ts.Parser:
     return ts.Parser(get_language(language))
 

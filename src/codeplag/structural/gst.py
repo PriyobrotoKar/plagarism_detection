@@ -19,7 +19,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from codeplag.lexical.hashing import BASE, MOD
-
 from codeplag.types import Match, NormalisedSubmission, Token
 
 

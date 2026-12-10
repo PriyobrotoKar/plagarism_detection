@@ -81,7 +81,7 @@ def load_irplag(path: str | Path, exclude_suspect: bool = True) -> tuple[list[Pr
 
     programs, pairs = [], []
     originals: dict[str, str] = {}
-    for (case, kind, sub), files in sorted(groups.items()):
+    for (case, kind, _sub), files in sorted(groups.items()):
         source = "\n".join(_text(d) for _, d in sorted(files))
         if kind == "original":
             pid = f"irplag/{case}/original"

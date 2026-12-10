@@ -10,7 +10,6 @@ Sub-operations, a random non-empty subset of which is applied (re-parsing betwee
 from __future__ import annotations
 
 import random
-import re
 
 from codeplag.types import Language
 

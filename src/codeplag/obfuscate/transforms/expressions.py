@@ -12,9 +12,7 @@ import random
 
 import tree_sitter as ts
 
-from codeplag.types import Language
-
-from ..base import Edit, Source, apply_edits, contains, non_overlapping, sample_sites
+from ..base import Edit, Source, apply_edits, contains, sample_sites
 
 _FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}
 _NEGATE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
