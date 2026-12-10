@@ -19,6 +19,7 @@ class LexicalConfig(BaseModel):
     exact_all_pairs_max_n: int = 500
     candidate_min_score: float = 0.05
     candidate_top_k: int = 2000
+    min_docs_for_idf: int = 10  # below this cohort size all IDF weights are 1 (plain Jaccard)
 
 
 class StructuralConfig(BaseModel):
