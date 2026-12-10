@@ -42,4 +42,10 @@ Stage 09. Stack: React + TypeScript (Vite), Monaco editor for side-by-side code,
 * Built (`npm run build`, type-checked) and exercised in a browser against the local API: upload →
   progress → overview (23 submissions, 6 flagged pairs, the planted group of 4 shown as one cluster) →
   pair page with highlighted regions → Confirm recorded and shown; course/assignment creation.
-* Screenshots for the report: still to capture at the final resolution (see the morning summary).
+* Screenshots for the report (`docs/screenshots/`): `overview.jpg` (23-student C cohort with a planted
+  group of 4), `pair_evidence.jpg` (a disguised copy: exact token runs painted, encoder-matched functions
+  as gutter bars, SHAP drivers), `pair_dismissed.jpg` (an independent same-algorithm pair, dismissed with
+  a note). 1400×1000 viewport, saved at 800×571; retake at full resolution for print if needed.
+* Fixes from that review: probabilities ≥ 0.9995 show as ">0.999"; function-level semantic matches are
+  drawn as gutter bars (a whole-file `<module>` match had painted over the exact matches); context
+  features are not listed as "drivers".

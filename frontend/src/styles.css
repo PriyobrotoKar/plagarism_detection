@@ -38,3 +38,13 @@ textarea { width: 100%; box-sizing: border-box; }
 .region-0 { background: #fde68a; } .region-1 { background: #bfdbfe; } .region-2 { background: #bbf7d0; } .region-3 { background: #fbcfe8; }
 .region-4 { background: #ddd6fe; } .region-5 { background: #fed7aa; } .region-6 { background: #a5f3fc; } .region-7 { background: #e9d5ff; }
 .region-8 { background: #d9f99d; } .region-9 { background: #fecaca; }
+.gutter-0 { background: #f59e0b; width: 5px !important; margin-left: 3px; }
+.gutter-1 { background: #3b82f6; width: 5px !important; margin-left: 3px; }
+.gutter-2 { background: #22c55e; width: 5px !important; margin-left: 3px; }
+.gutter-3 { background: #ec4899; width: 5px !important; margin-left: 3px; }
+.gutter-4 { background: #8b5cf6; width: 5px !important; margin-left: 3px; }
+.gutter-5 { background: #f97316; width: 5px !important; margin-left: 3px; }
+.gutter-6 { background: #06b6d4; width: 5px !important; margin-left: 3px; }
+.gutter-7 { background: #a855f7; width: 5px !important; margin-left: 3px; }
+.gutter-8 { background: #84cc16; width: 5px !important; margin-left: 3px; }
+.gutter-9 { background: #ef4444; width: 5px !important; margin-left: 3px; }

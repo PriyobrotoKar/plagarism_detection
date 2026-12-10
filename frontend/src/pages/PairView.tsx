@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Editor, type OnMount } from "@monaco-editor/react";
-import { api, type Decision, type PairDetail, type Region, type Span } from "../api";
+import { api, fmtP, type Decision, type PairDetail, type Region, type Span } from "../api";
 
 const PALETTE = ["#fde68a", "#bfdbfe", "#bbf7d0", "#fbcfe8", "#ddd6fe", "#fed7aa", "#a5f3fc", "#e9d5ff", "#d9f99d", "#fecaca"];
 const SIGNALS: [string, string][] = [["lex_jaccard_idf", "Lexical (winnowing)"], ["struct_gst", "Token tiling (GST)"],
@@ -22,14 +22,18 @@ function joinFiles(files: { name: string; text: string }[]) {
   return { text, offsets };
 }
 
-function CodePane({ files, spans, onReady }: { files: { name: string; text: string }[]; spans: Span[][];
-  onReady: (reveal: (n: number) => void) => void }) {
+function CodePane({ files, spans, kinds, onReady }: { files: { name: string; text: string }[]; spans: Span[][];
+  kinds: Region["kind"][]; onReady: (reveal: (n: number) => void) => void }) {
   const { text, offsets } = joinFiles(files);
   const ext = files[0]?.name.split(".").pop() ?? "";
   const mount: OnMount = (editor, monaco) => {
     const decorations = spans.flatMap((regionSpans, i) => regionSpans.map(([f, first, last]) => ({
       range: new monaco.Range(first + (offsets[f] ?? 0), 1, last + (offsets[f] ?? 0), 1),
-      options: { isWholeLine: true, className: `region-${i % PALETTE.length}`, overviewRuler: { color: PALETTE[i % PALETTE.length], position: 4 } },
+      // Exact token matches (GST) are painted; function-level semantic matches get a gutter bar so they
+      // never hide the exact matches underneath.
+      options: kinds[i] === "semantic"
+        ? { isWholeLine: true, linesDecorationsClassName: `gutter-${i % PALETTE.length}` }
+        : { isWholeLine: true, className: `region-${i % PALETTE.length}`, overviewRuler: { color: PALETTE[i % PALETTE.length], position: 4 } },
     })));
     editor.createDecorationsCollection(decorations);
     onReady((n) => { const s = spans[n]?.[0]; if (s) editor.revealLineInCenter(s[1] + (offsets[s[0]] ?? 0)); });
@@ -49,7 +53,9 @@ export default function PairView() {
 
   if (error) return <p className="error">{error}</p>;
   if (!pair) return <p>Loading…</p>;
-  const regions: Region[] = (pair.evidence.regions ?? []).filter((r) => r.kind !== "ast").slice(0, PALETTE.length);
+  const all: Region[] = pair.evidence.regions ?? [];
+  const regions: Region[] = [...all.filter((r) => r.kind === "gst").slice(0, 7),
+    ...all.filter((r) => r.kind === "semantic" && !r.label.includes("<module>")).slice(0, 3)];
   const drivers = pair.evidence.top_drivers ?? [];
   const peak = Math.max(1e-9, ...drivers.map(([, v]) => Math.abs(v)));
   const decide = async (decision: "confirmed" | "dismissed") => {
@@ -66,7 +72,7 @@ export default function PairView() {
         <Link to={`/analyses/${pair.analysis_id}`}>← back to analysis</Link>
       </div>
       <div className="cards">
-        <div className={`card ${pair.flagged ? "hot" : ""}`}><b>{pair.probability.toFixed(3)}</b>
+        <div className={`card ${pair.flagged ? "hot" : ""}`}><b>{fmtP(pair.probability)}</b>
           <span>{pair.calibrated ? "probability (calibrated)" : "similarity score"}{pair.flagged ? " · flagged" : ""}</span></div>
         {SIGNALS.filter(([k]) => k in pair.features).map(([k, label]) => (
           <div className="card" key={k}><b>{pair.features[k].toFixed(2)}</b><span>{label}
@@ -95,14 +101,14 @@ export default function PairView() {
         </section>
       </div>
       <section className="panel">
-        <h2>Matching regions</h2>
+        <h2>Matching regions <span className="small muted">(painted: identical token runs; gutter bar: functions the encoder matched)</span></h2>
         <div className="legend">{regions.map((r, i) => (
           <button key={i} style={{ background: PALETTE[i] }} onClick={() => show(i)}>{r.kind}: {r.label} — A {r.a.map((s) => `${s[1]}–${s[2]}`).join(", ")} / B {r.b.map((s) => `${s[1]}–${s[2]}`).join(", ")}</button>
         ))}{!regions.length && <span className="muted">No aligned regions (the similarity is structural or semantic only).</span>}</div>
       </section>
       <div className="grid2 code">
-        <div><h3>{pair.a}</h3>{pair.a_files && <CodePane files={pair.a_files} spans={regions.map((r) => r.a)} onReady={(f) => (reveal.current.a = f)} />}</div>
-        <div><h3>{pair.b}</h3>{pair.b_files ? <CodePane files={pair.b_files} spans={regions.map((r) => r.b)} onReady={(f) => (reveal.current.b = f)} />
+        <div><h3>{pair.a}</h3>{pair.a_files && <CodePane files={pair.a_files} spans={regions.map((r) => r.a)} kinds={regions.map((r) => r.kind)} onReady={(f) => (reveal.current.a = f)} />}</div>
+        <div><h3>{pair.b}</h3>{pair.b_files ? <CodePane files={pair.b_files} spans={regions.map((r) => r.b)} kinds={regions.map((r) => r.kind)} onReady={(f) => (reveal.current.b = f)} />
           : <p className="muted">Archived submission: only fingerprints are kept, not code.</p>}</div>
       </div>
     </>

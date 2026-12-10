@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api, reportUrl, type Analysis, type Cluster, type Pair } from "../api";
+import { api, fmtP, reportUrl, type Analysis, type Cluster, type Pair } from "../api";
 import { ClusterGraph } from "../components/ClusterGraph";
 import { Histogram } from "../components/Histogram";
 
@@ -87,7 +87,7 @@ export default function Overview() {
             {rows.slice(0, 500).map((p) => (
               <tr key={p.id} className={p.flagged ? "flag" : ""} onClick={() => navigate(`/pairs/${p.id}`)}>
                 <td><Link to={`/pairs/${p.id}`}>{p.a} ↔ {p.b}</Link></td>
-                <td className="num"><b>{p.probability.toFixed(3)}</b></td>
+                <td className="num"><b>{fmtP(p.probability)}</b></td>
                 {COLUMNS.slice(1).map(([k]) => <td key={k} className="num">{p.features[k]?.toFixed(2) ?? "—"}</td>)}
                 <td>{p.decision && <span className={`status ${p.decision}`}>{p.decision}</span>}</td>
               </tr>

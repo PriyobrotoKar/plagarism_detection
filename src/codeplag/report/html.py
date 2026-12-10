@@ -23,6 +23,7 @@ def _env() -> Environment:
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html"]))
     env.filters["pct"] = lambda v: "—" if v is None else f"{100 * v:.0f}%"
     env.filters["num"] = lambda v, d=2: "—" if v is None or v != v else f"{v:.{d}f}"
+    env.filters["prob"] = lambda v: "—" if v is None or v != v else (">0.999" if v >= 0.9995 else f"{v:.3f}")
     return env
 
 

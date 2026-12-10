@@ -22,13 +22,13 @@
 <section><h2>Ranked pairs</h2><table>
 <tr><th>Pair</th><th class="num">Probability</th><th class="num">Lexical</th><th class="num">GST</th><th class="num">AST</th><th class="num">Semantic</th><th></th></tr>
 {% for p in report.pairs[:300] %}<tr class="{{ 'flag' if p.flagged else '' }}"><td>{{ p.a }} ↔ {{ p.b }}</td>
-<td class="num"><strong>{{ p.probability|num(3) }}</strong></td><td class="num">{{ p.features.get('lex_jaccard_idf')|num }}</td>
+<td class="num"><strong>{{ p.probability|prob }}</strong></td><td class="num">{{ p.features.get('lex_jaccard_idf')|num }}</td>
 <td class="num">{{ p.features.get('struct_gst')|num }}</td><td class="num">{{ p.features.get('struct_ast_dice')|num }}</td>
 <td class="num">{{ p.features.get('sem_sim')|num }}</td>
 <td>{% if (p.a, p.b) in pages %}<a href="{{ pages[(p.a, p.b)] }}">evidence →</a>{% endif %}</td></tr>{% endfor %}</table>
 {% if report.pairs|length > 300 %}<p>{{ report.pairs|length - 300 }} lower-ranked pairs are in results.json.</p>{% endif %}</section>
 {% if report.archive_matches %}<section><h2>Matches with earlier years (archive)</h2><table>
 <tr><th>Submission</th><th>Archived</th><th class="num">Probability</th></tr>
-{% for p in report.archive_matches %}<tr><td>{{ p.a }}</td><td>{{ p.b }}</td><td class="num">{{ p.probability|num(3) }}</td></tr>{% endfor %}</table></section>{% endif %}
+{% for p in report.archive_matches %}<tr><td>{{ p.a }}</td><td>{{ p.b }}</td><td class="num">{{ p.probability|prob }}</td></tr>{% endfor %}</table></section>{% endif %}
 {% if report.timings %}<section><h2>Run time</h2><p>{% for k, v in report.timings.items() %}<span class="tag">{{ k }}: {{ '%.1f'|format(v) }} s</span> {% endfor %}</p></section>{% endif %}
 </main></body></html>

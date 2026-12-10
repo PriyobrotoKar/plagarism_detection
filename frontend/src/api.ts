@@ -25,6 +25,9 @@ export interface Cluster {
   density: number; source: string | null; source_reason: string;
 }
 
+// Calibrated probabilities never reach exactly 1; don't display them as if they did.
+export const fmtP = (p: number) => (p >= 0.9995 ? ">0.999" : p.toFixed(3));
+
 export const getToken = () => localStorage.getItem("codeplag-token") ?? "";
 export const setToken = (t: string) => localStorage.setItem("codeplag-token", t);
 
