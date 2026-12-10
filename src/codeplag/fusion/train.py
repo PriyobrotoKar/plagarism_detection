@@ -1,5 +1,6 @@
 """Train the fusion classifier: XGBoost with class weighting, a small hyper-parameter search on the
-validation set, isotonic calibration (validation), and the F0.5-optimal threshold (validation)."""
+validation set, Platt calibration fitted on out-of-fold training predictions plus validation, and the
+F0.5-optimal threshold (validation)."""
 
 from __future__ import annotations
 
@@ -58,7 +59,7 @@ def with_signal_dropout(rows: list[dict], labels: np.ndarray, rate: float, rng: 
 
 def train_fusion(train_rows: list[dict], train_labels: np.ndarray, val_rows: list[dict], val_labels: np.ndarray,
                  features=FEATURES, seed: int = 0, semantic_dropout: float = 0.2, beta: float = 0.5,
-                 log=print) -> tuple[FusionBundle, dict]:
+                 calibration: str = "platt", oof_folds: int = 5, log=print) -> tuple[FusionBundle, dict]:
     from sklearn.metrics import log_loss
     from xgboost import XGBClassifier
 
@@ -81,11 +82,31 @@ def train_fusion(train_rows: list[dict], train_labels: np.ndarray, val_rows: lis
             best = (loss, params, clf)
     _, params, clf = best
     raw_val = clf.predict_proba(Xv)[:, 1]
-    calibrator = Calibrator("isotonic").fit(raw_val, val_labels)
+    # Calibration data: validation plus out-of-fold predictions on the training set (more, and harder,
+    # examples than the nearly separable validation set alone).
+    cal_scores, cal_labels = raw_val, val_labels
+    if oof_folds > 1:
+        from sklearn.model_selection import StratifiedKFold
+
+        Xt = feature_matrix(train_rows, features)
+        oof = np.zeros(len(train_rows))
+        folds = StratifiedKFold(oof_folds, shuffle=True, random_state=seed)
+        for fit_idx, held in folds.split(Xt, train_labels):
+            fit_rows, fit_y = [train_rows[i] for i in fit_idx], train_labels[fit_idx]
+            if semantic_dropout:
+                fit_rows, fit_y = with_signal_dropout(fit_rows, fit_y, semantic_dropout, random.Random(seed))
+            m = XGBClassifier(**params, scale_pos_weight=pos_weight, subsample=0.9, colsample_bytree=0.9,
+                              eval_metric="logloss", random_state=seed, n_jobs=4, tree_method="hist")
+            m.fit(feature_matrix(fit_rows, features), fit_y)
+            oof[held] = m.predict_proba(Xt[held])[:, 1]
+        cal_scores, cal_labels = np.concatenate([oof, raw_val]), np.concatenate([train_labels, val_labels])
+    calibrator = Calibrator(calibration).fit(cal_scores, cal_labels)
     val_probs = calibrator(raw_val)
     threshold, at = best_threshold(val_probs, val_labels, beta)
     report = {
         "params": params, "scale_pos_weight": pos_weight, "search": search,
+        "calibration": {"method": calibration, "data": f"{oof_folds}-fold out-of-fold train + val" if oof_folds > 1 else "val",
+                        "pairs": len(cal_labels)},
         "val_ece_raw": ece(raw_val, val_labels), "val_ece_calibrated": ece(val_probs, val_labels),
         "val_reliability": reliability(val_probs, val_labels),
         "threshold": threshold, "val_at_threshold": at,

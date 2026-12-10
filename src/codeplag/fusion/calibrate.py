@@ -1,4 +1,8 @@
-"""Probability calibration (isotonic regression; Platt scaling as an alternative) and its diagnostics."""
+"""Probability calibration (Platt scaling on the classifier's log-odds; isotonic regression as an
+alternative) and its diagnostics.
+
+Platt is the default: on a nearly separable calibration set isotonic regression collapses most scores to
+exactly 0 or 1, which destroys the ranking (ties) and shows reviewers "probability 1.000"."""
 
 from __future__ import annotations
 
@@ -8,7 +12,7 @@ from sklearn.linear_model import LogisticRegression
 
 
 class Calibrator:
-    def __init__(self, method: str = "isotonic") -> None:
+    def __init__(self, method: str = "platt") -> None:
         self.method = method
         self.model = None
 
@@ -16,7 +20,7 @@ class Calibrator:
         if self.method == "isotonic":
             self.model = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(scores, labels)
         elif self.method == "platt":
-            self.model = LogisticRegression().fit(scores.reshape(-1, 1), labels)
+            self.model = LogisticRegression(C=1e6).fit(_logit(scores), labels)
         else:
             raise ValueError(self.method)
         return self
@@ -26,7 +30,12 @@ class Calibrator:
             return scores
         if self.method == "isotonic":
             return self.model.predict(scores)
-        return self.model.predict_proba(scores.reshape(-1, 1))[:, 1]
+        return self.model.predict_proba(_logit(scores))[:, 1]
+
+
+def _logit(p: np.ndarray) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=float), 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p)).reshape(-1, 1)
 
 
 def reliability(probs: np.ndarray, labels: np.ndarray, bins: int = 10) -> list[dict]:
