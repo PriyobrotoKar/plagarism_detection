@@ -100,14 +100,16 @@ Stage 01 (Tree-sitter ASTs). Can run in parallel with Stages 04/05.
   IR-Plag (107 originals) + POJ-104 (2,080 originals, 20 per problem) → 4,374 variant attempts:
   **3,837 verified, 474 unverifiable, 63 failed (discarded) — 98.4 % of checkable variants verified**.
   Inspected failures were undefined behaviour in the originals (out-of-bounds reads), not transform bugs.
-  6,853 programs; 14,198 pairs in a 78/17/16-problem split, no problem in two splits:
+  6,853 programs; 14,198 pairs. Splits are made **per dataset** (`split_problems_by_dataset`), so
+  IR-Plag's 7 problems go 5/1/1 and POJ-104's 104 go 73/16/15; no problem is in two splits:
 
   | split | obfuscated | plagiarised (IR-Plag) | hard neg. | easy neg. |
   |---|---|---|---|---|
-  | train | 3,011 | 304 | 3,315 | 3,315 |
-  | val | 680 | 0 | 680 | 680 |
-  | test | 620 | 51 | 671 | 671 |
+  | train | 3,028 | 250 | 3,278 | 3,278 |
+  | val | 660 | 54 (9 per level L1–L6) | 714 | 714 |
+  | test | 623 | 51 (8–9 per level) | 674 | 674 |
 
-- **Open issue**: IR-Plag's 7 problems are split together with POJ-104's 104, and none landed in val,
-  so val has no human-made plagiarism. A per-dataset (stratified) split would fix it.
+  (A first build split all 111 problems together and left val with no IR-Plag problem, so no
+  human-made plagiarism for threshold tuning.) `--reuse` rebuilds splits and pairs from an existing
+  `programs.jsonl` in 0.2 s instead of re-generating variants (19 min).
 - **Not yet done**: SOCO (not public), T11.

@@ -28,3 +28,23 @@ def split_problems(problem_ids: Iterable[str], ratios: tuple[float, float, float
     for i, p in enumerate(problems):
         assignment[p] = "train" if i < n_train else "val" if i < n_train + n_val else "test"
     return assignment
+
+
+def split_problems_by_dataset(problems: Iterable[tuple[str, str]],
+                              ratios: tuple[float, float, float] = (0.70, 0.15, 0.15),
+                              seed: int = 0) -> dict[str, str]:
+    """Split each dataset's problems separately, from (dataset, problem_id) pairs.
+
+    A small dataset (IR-Plag has 7 problems) split together with a large one (POJ-104 has 104) can
+    end up with no problem in val or test; split separately it gets about 5/1/1.
+    """
+    by_dataset: dict[str, set[str]] = {}
+    owner: dict[str, str] = {}
+    for dataset, problem in problems:
+        if owner.setdefault(problem, dataset) != dataset:
+            raise ValueError(f"problem {problem} appears in datasets {owner[problem]} and {dataset}")
+        by_dataset.setdefault(dataset, set()).add(problem)
+    assignment: dict[str, str] = {}
+    for dataset in sorted(by_dataset):
+        assignment.update(split_problems(by_dataset[dataset], ratios, seed))
+    return assignment

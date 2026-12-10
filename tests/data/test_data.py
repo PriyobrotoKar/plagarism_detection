@@ -9,7 +9,7 @@ import pytest
 
 from codeplag.data import (EASY_NEGATIVE, HARD_NEGATIVE, OBFUSCATED, PLAGIARISED, Anonymiser, Pair, Program,
                            build_pairs, load_bigclonebench, load_irplag, load_jsonl, load_poj104, save_jsonl,
-                           split_problems)
+                           split_problems, split_problems_by_dataset)
 from codeplag.types import Language
 
 
@@ -123,3 +123,12 @@ def test_anonymiser_removes_personal_data():
     assert "rahul" not in lowered and "sharma" not in lowered and "21cse045" not in lowered
     assert "example.com" not in out
     assert "System.out.println" in out and "class " in out
+
+
+def test_split_by_dataset_gives_small_dataset_every_split():
+    problems = [("big", f"big/{i}") for i in range(104)] + [("small", f"small/{i}") for i in range(7)]
+    split_of = split_problems_by_dataset(problems, seed=0)
+    small = [split_of[f"small/{i}"] for i in range(7)]
+    assert sorted(small) == ["test", "train", "train", "train", "train", "train", "val"]
+    with pytest.raises(ValueError):
+        split_problems_by_dataset([("a", "p"), ("b", "p")] + [("a", f"x{i}") for i in range(5)], seed=3)

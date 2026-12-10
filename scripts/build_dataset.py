@@ -23,8 +23,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from codeplag.data.loaders import POJ104_PRELUDE
-from codeplag.data import (Program, build_pairs, load_bigclonebench, load_irplag, load_poj104, save_jsonl,
-                           split_problems)
+from codeplag.data import (Program, build_pairs, load_bigclonebench, load_irplag, load_jsonl, load_poj104,
+                           save_jsonl, split_problems_by_dataset)
 from codeplag.obfuscate import Outcome, obfuscate, verify
 from codeplag.types import EXTENSIONS, Language
 
@@ -82,13 +82,20 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--reuse", action="store_true",
+                    help="reuse programs and variants from <out>/programs.jsonl; rebuild only splits and pairs")
     args = ap.parse_args()
     rng = random.Random(args.seed)
     start = time.perf_counter()
 
     programs: list[Program] = []
     annotated = []
-    if args.seeds_only:
+    if args.reuse:
+        programs = load_jsonl(args.out / "programs.jsonl", Program)
+        if any(p.dataset == "irplag" for p in programs):
+            annotated = load_irplag(next((RAW / "irplag").glob("*.zip"), RAW / "irplag"))[1]
+        print(f"reusing {len(programs)} programs from {args.out / 'programs.jsonl'}")
+    elif args.seeds_only:
         programs += seed_programs()
     else:
         if (RAW / "irplag").exists():
@@ -108,15 +115,17 @@ def main() -> int:
             print("no datasets in data/raw; run scripts/download_datasets.py or use --seeds-only")
             return 1
 
-    split_of = split_problems((p.problem_id for p in programs), seed=args.seed)
-    originals = [p for p in programs if p.family_id == p.id]
+    split_of = split_problems_by_dataset(((p.dataset, p.problem_id) for p in programs), seed=args.seed)
     stats: collections.Counter = collections.Counter()
-    variants = obfuscate_programs(originals, args.variants, args.seed, not args.no_verify, stats, args.workers)
-    programs += variants
+    if args.reuse:  # variants already made; failed ones were never saved
+        stats.update(p.meta.get("verification", "unknown") for p in programs if p.transforms)
+    else:
+        originals = [p for p in programs if p.family_id == p.id]
+        programs += obfuscate_programs(originals, args.variants, args.seed, not args.no_verify, stats, args.workers)
     pairs = build_pairs(programs, split_of, rng, annotated=annotated)
 
     bcb_pairs = []
-    if not args.seeds_only and (RAW / "bigclonebench").exists():
+    if not args.seeds_only and not args.reuse and (RAW / "bigclonebench").exists():
         bcb_programs, bcb_pairs = load_bigclonebench(RAW / "bigclonebench")
         save_jsonl(bcb_programs, args.out / "bigclonebench_programs.jsonl")
         save_jsonl(bcb_pairs, args.out / "bigclonebench_pairs.jsonl")
@@ -128,7 +137,9 @@ def main() -> int:
         "variants": stats,
         "pairs": collections.Counter(f"{p.split}/{p.kind}" for p in pairs),
         "problems_per_split": collections.Counter(split_of.values()),
-        "bigclonebench_pairs": len(bcb_pairs),
+        "problems_per_split_by_dataset": collections.Counter(
+            f"{p.dataset}/{split_of[p.problem_id]}" for p in {p.problem_id: p for p in programs}.values()),
+        "bigclonebench_pairs": len(bcb_pairs) if not args.reuse else "unchanged (--reuse)",
         "seconds": round(time.perf_counter() - start, 1),
     }
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True))

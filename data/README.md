@@ -19,7 +19,8 @@
 - `bigclonebench_{programs,pairs}.jsonl` — kept separate (no problem ids; official splits).
 
 ## Splits
-By problem, 70:15:15 (`codeplag.data.split_problems`, seeded). An original and all its variants share a
+By problem, 70:15:15, separately for each dataset (`codeplag.data.split_problems_by_dataset`, seeded),
+so a small dataset such as IR-Plag (7 problems → 5/1/1) still reaches val and test. An original and all its variants share a
 problem and so a split; every pair lies inside one split.
 
 ## Note on POJ-104
