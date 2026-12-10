@@ -88,6 +88,19 @@ class Match:
     source: str = "gst"  # gst | ast | semantic
 
 
+@dataclass(frozen=True, slots=True)
+class ChunkMatch:
+    """Two semantically similar chunks (functions), by file and 1-based line range (for evidence)."""
+
+    a_file: int
+    a_lines: tuple[int, int]
+    b_file: int
+    b_lines: tuple[int, int]
+    score: float
+    a_name: str = ""
+    b_name: str = ""
+
+
 @dataclass(slots=True)
 class PairScore:
     a: str
@@ -96,3 +109,4 @@ class PairScore:
     matches: list[Match] = field(default_factory=list)
     probability: float | None = None
     shap: dict[str, float] = field(default_factory=dict)
+    chunk_matches: list[ChunkMatch] = field(default_factory=list)
