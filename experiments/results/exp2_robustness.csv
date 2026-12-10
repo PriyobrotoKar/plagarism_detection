@@ -1,0 +1,185 @@
+system,group_type,group,positives,recall_at_threshold,recall_at_1pct_fpr,test_fpr_at_threshold
+hybrid fusion (ours),irplag_level,L1,8,1.0,1.0,0.0096
+hybrid fusion (ours),irplag_level,L2,8,0.875,0.875,0.0096
+hybrid fusion (ours),irplag_level,L3,8,0.75,0.875,0.0096
+hybrid fusion (ours),irplag_level,L4,9,0.5556,0.5556,0.0096
+hybrid fusion (ours),irplag_level,L5,9,0.4444,0.4444,0.0096
+hybrid fusion (ours),irplag_level,L6,9,0.2222,0.2222,0.0096
+hybrid fusion (ours),kind,obfuscated,623,0.9888,0.9888,0.0096
+hybrid fusion (ours),kind,plagiarised,51,0.6275,0.6471,0.0096
+hybrid fusion (ours),n_transforms,1,122,1.0,1.0,0.0096
+hybrid fusion (ours),n_transforms,2,111,1.0,1.0,0.0096
+hybrid fusion (ours),n_transforms,3,132,1.0,1.0,0.0096
+hybrid fusion (ours),n_transforms,4,123,1.0,1.0,0.0096
+hybrid fusion (ours),n_transforms,5,135,0.9481,0.9481,0.0096
+hybrid fusion (ours),transform,T1,265,0.9849,0.9849,0.0096
+hybrid fusion (ours),transform,T10,275,0.9818,0.9818,0.0096
+hybrid fusion (ours),transform,T2,284,0.9789,0.9789,0.0096
+hybrid fusion (ours),transform,T3,284,0.993,0.993,0.0096
+hybrid fusion (ours),transform,T4,41,0.9756,0.9756,0.0096
+hybrid fusion (ours),transform,T5,45,0.9333,0.9333,0.0096
+hybrid fusion (ours),transform,T6,287,0.9791,0.9791,0.0096
+hybrid fusion (ours),transform,T7,40,1.0,1.0,0.0096
+hybrid fusion (ours),transform,T8,255,0.9843,0.9843,0.0096
+hybrid fusion (ours),transform,T9,131,0.9695,0.9695,0.0096
+fusion without semantic,irplag_level,L1,8,0.875,0.375,0.0134
+fusion without semantic,irplag_level,L2,8,0.875,0.375,0.0134
+fusion without semantic,irplag_level,L3,8,0.375,0.375,0.0134
+fusion without semantic,irplag_level,L4,9,0.2222,0.2222,0.0134
+fusion without semantic,irplag_level,L5,9,0.1111,0.1111,0.0134
+fusion without semantic,irplag_level,L6,9,0.0,0.0,0.0134
+fusion without semantic,kind,obfuscated,623,0.9791,0.9711,0.0134
+fusion without semantic,kind,plagiarised,51,0.3922,0.2353,0.0134
+fusion without semantic,n_transforms,1,122,1.0,1.0,0.0134
+fusion without semantic,n_transforms,2,111,1.0,1.0,0.0134
+fusion without semantic,n_transforms,3,132,0.9924,0.9773,0.0134
+fusion without semantic,n_transforms,4,123,0.9837,0.9756,0.0134
+fusion without semantic,n_transforms,5,135,0.9259,0.9111,0.0134
+fusion without semantic,transform,T1,265,0.9774,0.9698,0.0134
+fusion without semantic,transform,T10,275,0.9636,0.9491,0.0134
+fusion without semantic,transform,T2,284,0.9824,0.9718,0.0134
+fusion without semantic,transform,T3,284,0.9824,0.9754,0.0134
+fusion without semantic,transform,T4,41,0.9756,0.9756,0.0134
+fusion without semantic,transform,T5,45,0.8667,0.8444,0.0134
+fusion without semantic,transform,T6,287,0.9617,0.9547,0.0134
+fusion without semantic,transform,T7,40,0.95,0.95,0.0134
+fusion without semantic,transform,T8,255,0.9686,0.9529,0.0134
+fusion without semantic,transform,T9,131,0.9466,0.9313,0.0134
+score average,irplag_level,L1,8,1.0,1.0,0.0297
+score average,irplag_level,L2,8,1.0,1.0,0.0297
+score average,irplag_level,L3,8,1.0,1.0,0.0297
+score average,irplag_level,L4,9,1.0,0.7778,0.0297
+score average,irplag_level,L5,9,0.8889,0.6667,0.0297
+score average,irplag_level,L6,9,0.8889,0.1111,0.0297
+score average,kind,obfuscated,623,0.9936,0.9518,0.0297
+score average,kind,plagiarised,51,0.9608,0.7451,0.0297
+score average,n_transforms,1,122,1.0,1.0,0.0297
+score average,n_transforms,2,111,1.0,1.0,0.0297
+score average,n_transforms,3,132,1.0,0.9773,0.0297
+score average,n_transforms,4,123,1.0,0.9512,0.0297
+score average,n_transforms,5,135,0.9704,0.8444,0.0297
+score average,transform,T1,265,0.9962,0.9321,0.0297
+score average,transform,T10,275,0.9891,0.9055,0.0297
+score average,transform,T2,284,0.9894,0.9366,0.0297
+score average,transform,T3,284,0.993,0.9542,0.0297
+score average,transform,T4,41,1.0,0.9756,0.0297
+score average,transform,T5,45,0.9556,0.9111,0.0297
+score average,transform,T6,287,0.9895,0.9129,0.0297
+score average,transform,T7,40,1.0,0.925,0.0297
+score average,transform,T8,255,0.9922,0.9294,0.0297
+score average,transform,T9,131,0.9695,0.9084,0.0297
+winnowing (lex_jaccard_idf),irplag_level,L1,8,1.0,1.0,0.0401
+winnowing (lex_jaccard_idf),irplag_level,L2,8,1.0,1.0,0.0401
+winnowing (lex_jaccard_idf),irplag_level,L3,8,0.875,0.625,0.0401
+winnowing (lex_jaccard_idf),irplag_level,L4,9,0.4444,0.3333,0.0401
+winnowing (lex_jaccard_idf),irplag_level,L5,9,0.4444,0.1111,0.0401
+winnowing (lex_jaccard_idf),irplag_level,L6,9,0.2222,0.1111,0.0401
+winnowing (lex_jaccard_idf),kind,obfuscated,623,0.9615,0.8507,0.0401
+winnowing (lex_jaccard_idf),kind,plagiarised,51,0.6471,0.5098,0.0401
+winnowing (lex_jaccard_idf),n_transforms,1,122,1.0,1.0,0.0401
+winnowing (lex_jaccard_idf),n_transforms,2,111,1.0,1.0,0.0401
+winnowing (lex_jaccard_idf),n_transforms,3,132,0.9621,0.9015,0.0401
+winnowing (lex_jaccard_idf),n_transforms,4,123,0.9675,0.7398,0.0401
+winnowing (lex_jaccard_idf),n_transforms,5,135,0.8889,0.6444,0.0401
+winnowing (lex_jaccard_idf),transform,T1,265,0.9547,0.8151,0.0401
+winnowing (lex_jaccard_idf),transform,T10,275,0.9164,0.6836,0.0401
+winnowing (lex_jaccard_idf),transform,T2,284,0.9613,0.838,0.0401
+winnowing (lex_jaccard_idf),transform,T3,284,0.9577,0.8204,0.0401
+winnowing (lex_jaccard_idf),transform,T4,41,0.9756,0.7805,0.0401
+winnowing (lex_jaccard_idf),transform,T5,45,0.9333,0.8444,0.0401
+winnowing (lex_jaccard_idf),transform,T6,287,0.9303,0.777,0.0401
+winnowing (lex_jaccard_idf),transform,T7,40,0.975,0.9,0.0401
+winnowing (lex_jaccard_idf),transform,T8,255,0.949,0.7686,0.0401
+winnowing (lex_jaccard_idf),transform,T9,131,0.9237,0.7634,0.0401
+GST,irplag_level,L1,8,1.0,1.0,0.0631
+GST,irplag_level,L2,8,1.0,1.0,0.0631
+GST,irplag_level,L3,8,1.0,1.0,0.0631
+GST,irplag_level,L4,9,1.0,0.7778,0.0631
+GST,irplag_level,L5,9,1.0,0.6667,0.0631
+GST,irplag_level,L6,9,1.0,0.3333,0.0631
+GST,kind,obfuscated,623,0.992,0.8202,0.0631
+GST,kind,plagiarised,51,1.0,0.7843,0.0631
+GST,n_transforms,1,122,1.0,0.9918,0.0631
+GST,n_transforms,2,111,1.0,0.973,0.0631
+GST,n_transforms,3,132,0.9924,0.8258,0.0631
+GST,n_transforms,4,123,1.0,0.7317,0.0631
+GST,n_transforms,5,135,0.9704,0.6148,0.0631
+GST,transform,T1,265,0.9925,0.7811,0.0631
+GST,transform,T10,275,0.9855,0.68,0.0631
+GST,transform,T2,284,0.9894,0.8134,0.0631
+GST,transform,T3,284,0.993,0.8239,0.0631
+GST,transform,T4,41,1.0,0.7317,0.0631
+GST,transform,T5,45,0.9778,0.8,0.0631
+GST,transform,T6,287,0.9826,0.7282,0.0631
+GST,transform,T7,40,1.0,0.875,0.0631
+GST,transform,T8,255,0.9922,0.698,0.0631
+GST,transform,T9,131,0.9695,0.7023,0.0631
+AST dice,irplag_level,L1,8,1.0,1.0,0.066
+AST dice,irplag_level,L2,8,1.0,1.0,0.066
+AST dice,irplag_level,L3,8,1.0,0.875,0.066
+AST dice,irplag_level,L4,9,1.0,0.3333,0.066
+AST dice,irplag_level,L5,9,1.0,0.4444,0.066
+AST dice,irplag_level,L6,9,0.8889,0.1111,0.066
+AST dice,kind,obfuscated,623,0.992,0.8957,0.066
+AST dice,kind,plagiarised,51,0.9804,0.6078,0.066
+AST dice,n_transforms,1,122,0.9918,0.9918,0.066
+AST dice,n_transforms,2,111,1.0,0.991,0.066
+AST dice,n_transforms,3,132,0.9924,0.9318,0.066
+AST dice,n_transforms,4,123,0.9919,0.8293,0.066
+AST dice,n_transforms,5,135,0.9852,0.7556,0.066
+AST dice,transform,T1,265,0.9925,0.8642,0.066
+AST dice,transform,T10,275,0.9891,0.8073,0.066
+AST dice,transform,T2,284,0.993,0.8873,0.066
+AST dice,transform,T3,284,0.993,0.8697,0.066
+AST dice,transform,T4,41,1.0,0.8537,0.066
+AST dice,transform,T5,45,0.9778,0.8444,0.066
+AST dice,transform,T6,287,0.9861,0.8223,0.066
+AST dice,transform,T7,40,1.0,0.775,0.066
+AST dice,transform,T8,255,0.9922,0.8863,0.066
+AST dice,transform,T9,131,0.9847,0.855,0.066
+control flow,irplag_level,L1,8,1.0,1.0,0.0957
+control flow,irplag_level,L2,8,1.0,1.0,0.0957
+control flow,irplag_level,L3,8,0.5,0.5,0.0957
+control flow,irplag_level,L4,9,0.0,0.0,0.0957
+control flow,irplag_level,L5,9,0.1111,0.1111,0.0957
+control flow,irplag_level,L6,9,0.1111,0.0,0.0957
+control flow,kind,obfuscated,623,0.9117,0.6324,0.0957
+control flow,kind,plagiarised,51,0.4314,0.4118,0.0957
+control flow,n_transforms,1,122,0.9672,0.8852,0.0957
+control flow,n_transforms,2,111,0.9459,0.7387,0.0957
+control flow,n_transforms,3,132,0.9242,0.5758,0.0957
+control flow,n_transforms,4,123,0.935,0.6098,0.0957
+control flow,n_transforms,5,135,0.8,0.3926,0.0957
+control flow,transform,T1,265,0.8906,0.634,0.0957
+control flow,transform,T10,275,0.9164,0.6218,0.0957
+control flow,transform,T2,284,0.9049,0.6092,0.0957
+control flow,transform,T3,284,0.9437,0.6408,0.0957
+control flow,transform,T4,41,0.9024,0.561,0.0957
+control flow,transform,T5,45,0.1333,0.0,0.0957
+control flow,transform,T6,287,0.885,0.4007,0.0957
+control flow,transform,T7,40,0.75,0.15,0.0957
+control flow,transform,T8,255,0.9176,0.6627,0.0957
+control flow,transform,T9,131,0.916,0.4427,0.0957
+UniXcoder (sem_sim),irplag_level,L1,8,1.0,1.0,0.0364
+UniXcoder (sem_sim),irplag_level,L2,8,1.0,0.625,0.0364
+UniXcoder (sem_sim),irplag_level,L3,8,1.0,0.625,0.0364
+UniXcoder (sem_sim),irplag_level,L4,9,0.8889,0.2222,0.0364
+UniXcoder (sem_sim),irplag_level,L5,9,0.7778,0.2222,0.0364
+UniXcoder (sem_sim),irplag_level,L6,9,0.6667,0.2222,0.0364
+UniXcoder (sem_sim),kind,obfuscated,623,0.9358,0.7721,0.0364
+UniXcoder (sem_sim),kind,plagiarised,51,0.8824,0.4706,0.0364
+UniXcoder (sem_sim),n_transforms,1,122,1.0,0.9426,0.0364
+UniXcoder (sem_sim),n_transforms,2,111,0.955,0.9279,0.0364
+UniXcoder (sem_sim),n_transforms,3,132,0.9242,0.7803,0.0364
+UniXcoder (sem_sim),n_transforms,4,123,0.9024,0.6829,0.0364
+UniXcoder (sem_sim),n_transforms,5,135,0.9037,0.563,0.0364
+UniXcoder (sem_sim),transform,T1,265,0.9283,0.6981,0.0364
+UniXcoder (sem_sim),transform,T10,275,0.9564,0.76,0.0364
+UniXcoder (sem_sim),transform,T2,284,0.8662,0.5739,0.0364
+UniXcoder (sem_sim),transform,T3,284,0.919,0.7007,0.0364
+UniXcoder (sem_sim),transform,T4,41,0.9024,0.6585,0.0364
+UniXcoder (sem_sim),transform,T5,45,0.9111,0.7556,0.0364
+UniXcoder (sem_sim),transform,T6,287,0.9094,0.7213,0.0364
+UniXcoder (sem_sim),transform,T7,40,0.9,0.675,0.0364
+UniXcoder (sem_sim),transform,T8,255,0.9373,0.7569,0.0364
+UniXcoder (sem_sim),transform,T9,131,0.9466,0.7786,0.0364

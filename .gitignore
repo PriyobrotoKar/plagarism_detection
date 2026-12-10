@@ -14,6 +14,9 @@ models/*
 !models/.gitkeep
 experiments/results/*
 !experiments/results/.gitkeep
+!experiments/results/*.csv
+!experiments/results/summary.json
+!experiments/results/figures/
 mlruns/
 wandb/
 .DS_Store

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450.0" y="22" text-anchor="middle" font-size="15" font-weight="bold">Ablation (test split)</text>
+<line x1="60" x2="880" y1="270.0" y2="270.0" stroke="#e2e8f0"/><text x="54" y="274.0" text-anchor="end">0.80</text>
+<line x1="60" x2="880" y1="224.0" y2="224.0" stroke="#e2e8f0"/><text x="54" y="228.0" text-anchor="end">0.84</text>
+<line x1="60" x2="880" y1="178.0" y2="178.0" stroke="#e2e8f0"/><text x="54" y="182.0" text-anchor="end">0.88</text>
+<line x1="60" x2="880" y1="132.0" y2="132.0" stroke="#e2e8f0"/><text x="54" y="136.0" text-anchor="end">0.92</text>
+<line x1="60" x2="880" y1="86.0" y2="86.0" stroke="#e2e8f0"/><text x="54" y="90.0" text-anchor="end">0.96</text>
+<line x1="60" x2="880" y1="40.0" y2="40.0" stroke="#e2e8f0"/><text x="54" y="44.0" text-anchor="end">1.00</text>
+<text transform="translate(16,155.0) rotate(-90)" text-anchor="middle">score</text>
+<rect x="68.2" y="73.6" width="31.8" height="196.4" fill="#2563eb"><title>F1 full model: 0.971</title></rect>
+<rect x="101.0" y="82.7" width="31.8" height="187.3" fill="#f97316"><title>recall @ 1% FPR full model: 0.963</title></rect>
+<text transform="translate(101.0,282) rotate(-35)" text-anchor="end">full model</text>
+<rect x="150.2" y="74.5" width="31.8" height="195.5" fill="#2563eb"><title>F1 without lexical: 0.970</title></rect>
+<rect x="183.0" y="82.7" width="31.8" height="187.3" fill="#f97316"><title>recall @ 1% FPR without lexical: 0.963</title></rect>
+<text transform="translate(183.0,282) rotate(-35)" text-anchor="end">without lexical</text>
+<rect x="232.2" y="75.5" width="31.8" height="194.5" fill="#2563eb"><title>F1 without structural: 0.969</title></rect>
+<rect x="265.0" y="63.9" width="31.8" height="206.1" fill="#f97316"><title>recall @ 1% FPR without structural: 0.979</title></rect>
+<text transform="translate(265.0,282) rotate(-35)" text-anchor="end">without structural</text>
+<rect x="314.2" y="93.9" width="31.8" height="176.1" fill="#2563eb"><title>F1 without semantic: 0.953</title></rect>
+<rect x="347.0" y="137.3" width="31.8" height="132.7" fill="#f97316"><title>recall @ 1% FPR without semantic: 0.915</title></rect>
+<text transform="translate(347.0,282) rotate(-35)" text-anchor="end">without semantic</text>
+<rect x="396.2" y="76.9" width="31.8" height="193.1" fill="#2563eb"><title>F1 without size: 0.968</title></rect>
+<rect x="429.0" y="111.6" width="31.8" height="158.4" fill="#f97316"><title>recall @ 1% FPR without size: 0.938</title></rect>
+<text transform="translate(429.0,282) rotate(-35)" text-anchor="end">without size</text>
+<rect x="478.2" y="73.6" width="31.8" height="196.4" fill="#2563eb"><title>F1 without language: 0.971</title></rect>
+<rect x="511.0" y="84.4" width="31.8" height="185.6" fill="#f97316"><title>recall @ 1% FPR without language: 0.961</title></rect>
+<text transform="translate(511.0,282) rotate(-35)" text-anchor="end">without language</text>
+<rect x="560.2" y="85.7" width="31.8" height="184.3" fill="#2563eb"><title>F1 pre-trained enc.: 0.960</title></rect>
+<rect x="593.0" y="113.4" width="31.8" height="156.6" fill="#f97316"><title>recall @ 1% FPR pre-trained enc.: 0.936</title></rect>
+<text transform="translate(593.0,282) rotate(-35)" text-anchor="end">pre-trained enc.</text>
+<rect x="642.2" y="110.5" width="31.8" height="159.5" fill="#2563eb"><title>F1 only lexical: 0.939</title></rect>
+<rect x="675.0" y="171.3" width="31.8" height="98.7" fill="#f97316"><title>recall @ 1% FPR only lexical: 0.886</title></rect>
+<text transform="translate(675.0,282) rotate(-35)" text-anchor="end">only lexical</text>
+<rect x="724.2" y="89.2" width="31.8" height="180.8" fill="#2563eb"><title>F1 only structural: 0.957</title></rect>
+<rect x="757.0" y="127.1" width="31.8" height="142.9" fill="#f97316"><title>recall @ 1% FPR only structural: 0.924</title></rect>
+<text transform="translate(757.0,282) rotate(-35)" text-anchor="end">only structural</text>
+<rect x="806.2" y="129.0" width="31.8" height="141.0" fill="#2563eb"><title>F1 only semantic: 0.923</title></rect>
+<rect x="839.0" y="203.8" width="31.8" height="66.2" fill="#f97316"><title>recall @ 1% FPR only semantic: 0.858</title></rect>
+<text transform="translate(839.0,282) rotate(-35)" text-anchor="end">only semantic</text>
+<rect x="60" y="440" width="12" height="12" fill="#2563eb"/><text x="76" y="450">F1</text>
+<rect x="280" y="440" width="12" height="12" fill="#f97316"/><text x="296" y="450">recall @ 1% FPR</text>
+</svg>
