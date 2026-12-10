@@ -54,3 +54,16 @@ def test_composed_variants_verify(lang, name):
     variants = generate_variants(src, lang, 4, random.Random(3))
     assert len(variants) == 4
     assert all(v.verification.outcome is Outcome.VERIFIED for v in variants)
+
+
+def test_verify_skips_nondeterministic_inputs_and_accepts_string_language():
+    """Reading uninitialised memory prints stack garbage that differs between runs: not evidence."""
+    src = "#include <stdio.h>\n#include <stdlib.h>\nint main(void) { int *p = malloc(4); printf(\"%p\\n\", (void *)p); return 0; }\n"
+    r = verify(src, src, "c")
+    assert r.outcome is Outcome.UNVERIFIABLE and r.reason == "original is nondeterministic"
+
+
+def test_verify_prelude_and_void_main():
+    src = "void main() { int n; if (scanf(\"%d\", &n) == 1) printf(\"%d\\n\", n * 2); }\n"
+    r = verify(src, src.replace("n * 2", "2 * n"), "c", prelude="#include <stdio.h>\n")
+    assert r.outcome is Outcome.VERIFIED

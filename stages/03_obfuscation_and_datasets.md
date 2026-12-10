@@ -9,10 +9,10 @@ Stage 01 (Tree-sitter ASTs). Can run in parallel with Stages 04/05.
 
 ## Tasks
 ### Public benchmarks (`scripts/download_*.py`, `codeplag/data/`)
-- [x] IR-Plag (Java, levels L1–L6 + non-plagiarised) — loader + download; data not yet downloaded
+- [x] IR-Plag (Java, levels L1–L6 + non-plagiarised) — downloaded; 462 programs, 355 plagiarised pairs
 - [ ] SOCO (FIRE 2014, C & Java) — not publicly downloadable; stub loader raises `NotImplementedError`
-- [x] BigCloneBench in CodeXGLUE pairwise form — loader + download; data not yet downloaded
-- [x] POJ-104 (C/C++, 104 problems × 500) — hard negatives; loader + download (needs `gdown`)
+- [x] BigCloneBench in CodeXGLUE pairwise form — downloaded; 9,126 functions, 1,731,860 pairs
+- [x] POJ-104 (C/C++, 104 problems × 500) — downloaded; 52,000 programs (33,408 C, 18,592 C++)
 - [x] Uniform loader → `Program`, `Pair(label, kind, transforms, level)` records (JSONL)
 
 ### Obfuscation transformations (AST-based, Tree-sitter)
@@ -88,4 +88,26 @@ Stage 01 (Tree-sitter ASTs). Can run in parallel with Stages 04/05.
     `@java` part of `@java.io.Serial`, breaking 6 files); T7 then parsed on 272/272 of 400 JDK files.
 - **Seed dataset** (`scripts/build_dataset.py --seeds-only --variants 2`): 36 programs, 24 verified
   variants, 48 pairs (obfuscated and hard negatives) across 3 problems, one per split.
-- **Not yet done**: downloading the public benchmarks (needs your go-ahead), SOCO, T11.
+- **Real data, verifier hardening.** First runs on POJ-104 exposed: `#include` lines stripped from the
+  release (fixed by a compile-time prelude, sources unchanged); `verify()` compiling `"c"` strings as
+  C++ (now coerces to `Language`); `void main` exit codes being undefined (C/C++ now compare exit codes
+  only when the original exits 0); programs printing stack garbage (originals are run twice and
+  nondeterministic inputs skipped; locals are zero-initialised with `-ftrivial-auto-var-init=zero`);
+  non-UTF-8 output; and one real T7 bug — a recursive C/C++ function's helper called the wrapper
+  before it was declared (a prototype is now inserted). Reading the compressed tar in stream order
+  cut POJ-104 loading from >10 min to 3 s.
+- **Full build** (`scripts/build_dataset.py --variants 2 --max-per-problem 20`, 8 workers, 19 min):
+  IR-Plag (107 originals) + POJ-104 (2,080 originals, 20 per problem) → 4,374 variant attempts:
+  **3,837 verified, 474 unverifiable, 63 failed (discarded) — 98.4 % of checkable variants verified**.
+  Inspected failures were undefined behaviour in the originals (out-of-bounds reads), not transform bugs.
+  6,853 programs; 14,198 pairs in a 78/17/16-problem split, no problem in two splits:
+
+  | split | obfuscated | plagiarised (IR-Plag) | hard neg. | easy neg. |
+  |---|---|---|---|---|
+  | train | 3,011 | 304 | 3,315 | 3,315 |
+  | val | 680 | 0 | 680 | 680 |
+  | test | 620 | 51 | 671 | 671 |
+
+- **Open issue**: IR-Plag's 7 problems are split together with POJ-104's 104, and none landed in val,
+  so val has no human-made plagiarism. A per-dataset (stratified) split would fix it.
+- **Not yet done**: SOCO (not public), T11.

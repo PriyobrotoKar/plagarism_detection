@@ -22,6 +22,15 @@
 By problem, 70:15:15 (`codeplag.data.split_problems`, seeded). An original and all its variants share a
 problem and so a split; every pair lies inside one split.
 
+## Note on POJ-104
+This release has its `#include` lines stripped, so programs do not compile as distributed. Sources are
+kept unchanged; for behaviour verification only, `POJ104_PRELUDE` (standard C or C++ headers, plus
+`using namespace std;`) is prepended to both original and variant. Language: C++ if the program uses
+`cin`/`cout`/namespaces or parses only as C++, otherwise C (52,000 programs: 33,408 C, 18,592 C++).
+Many programs read uninitialised memory or out of bounds on unexpected input; the verifier zero-inits
+locals and skips inputs on which the original is nondeterministic, but a few such variants still
+fail verification and are discarded.
+
 ## Note on IR-Plag
 The README warns that non-plagiarised submissions 13 and 15 are alike in cases 02, 03, 04, 06, 07; the
 loader excludes submission 15 in those cases by default (`exclude_suspect=True`).

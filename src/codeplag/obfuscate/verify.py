@@ -32,9 +32,13 @@ _JAVA_PUBLIC = re.compile(r"\bpublic\s+(?:final\s+|abstract\s+)*class\s+([A-Za-z
 _JAVA_CLASS = re.compile(r"\bclass\s+([A-Za-z_]\w*)")
 _JAVA_MAIN = re.compile(r"\bstatic\s+void\s+main\s*\(")
 
+# -ftrivial-auto-var-init=zero: student code often reads uninitialised locals (e.g. after a failed
+# scanf/cin); zeroing them makes such programs deterministic, so a variant is judged on its own changes
+# rather than on stack garbage that moves when the code layout changes.
+_ZERO_INIT = ["-ftrivial-auto-var-init=zero"]
 C_FLAGS = ["-std=gnu11", "-O1", "-w", "-Wno-error=implicit-function-declaration", "-Wno-error=implicit-int",
-           "-Wno-error=int-conversion"]
-CPP_FLAGS = ["-std=gnu++17", "-O1", "-w"]
+           "-Wno-error=int-conversion", *_ZERO_INIT]
+CPP_FLAGS = ["-std=gnu++17", "-O1", "-w", *_ZERO_INIT]
 
 
 class Outcome(str, Enum):
@@ -81,8 +85,9 @@ def generate_inputs(rng: random.Random, count: int = 8) -> list[str]:
 class _Program:
     """A compiled (or interpretable) program in its own temporary directory."""
 
-    def __init__(self, source: str, language: Language, workdir: Path) -> None:
+    def __init__(self, source: str, language: Language, workdir: Path, prelude: str = "") -> None:
         self.language = language
+        source = prelude + source
         self.workdir = workdir
         self.compile_error = ""
         self.cmd: list[str] = []
@@ -128,37 +133,48 @@ class _Program:
             return RunResult(False, error="compile error")
         env = {**os.environ, "PYTHONHASHSEED": "0", "LC_ALL": "C"}
         try:
-            r = subprocess.run(self.cmd, input=stdin, capture_output=True, text=True, timeout=TIMEOUT_S,
+            r = subprocess.run(self.cmd, input=stdin, capture_output=True, text=True, errors="replace", timeout=TIMEOUT_S,
                                cwd=self.workdir, env=env)
         except subprocess.TimeoutExpired:
             return RunResult(False, error="timeout")
-        return RunResult(r.returncode == 0, r.stdout, r.returncode, r.stderr[-500:])
+        # C/C++: "ran" = not killed by a signal; a non-zero exit still counts, since `void main` (common in
+        # student code) leaves the exit code undefined. Python/Java: exit code 0.
+        ran = r.returncode >= 0 if self.language in (Language.C, Language.CPP) else r.returncode == 0
+        return RunResult(ran, r.stdout, r.returncode, r.stderr[-500:])
 
 
-def verify(original: str, variant: str, language: Language, inputs: list[str] | None = None,
-           rng: random.Random | None = None) -> Verification:
+def verify(original: str, variant: str, language: Language | str, inputs: list[str] | None = None,
+           rng: random.Random | None = None, prelude: str = "") -> Verification:
+    """Run original and variant on the same inputs; stdout must match, and the exit code too when the
+    original exits with 0. `prelude` (e.g. #include lines a dataset stripped) is prepended to both."""
+    language = Language(language)
     inputs = inputs if inputs is not None else generate_inputs(rng or random.Random(0))
     tmp = Path(tempfile.mkdtemp(prefix="codeplag-verify-"))
     try:
-        orig = _Program(original, language, tmp / "a")
+        orig = _Program(original, language, tmp / "a", prelude)
         if orig.compile_error:
             return Verification(Outcome.UNVERIFIABLE, reason="original does not compile", details=[orig.compile_error])
-        var = _Program(variant, language, tmp / "b")
+        var = _Program(variant, language, tmp / "b", prelude)
         if var.compile_error:
             return Verification(Outcome.FAILED, reason="variant does not compile", details=[var.compile_error])
-        compared = 0
+        compared = nondeterministic = 0
         for stdin in inputs:
             expected = orig.run(stdin)
             if not expected.ok:
                 continue
+            again = orig.run(stdin)
+            if again.stdout != expected.stdout or again.returncode != expected.returncode:
+                nondeterministic += 1  # e.g. reads uninitialised memory: this input proves nothing
+                continue
             got = var.run(stdin)
             compared += 1
-            if got.stdout != expected.stdout or got.returncode != expected.returncode:
+            if got.stdout != expected.stdout or (expected.returncode == 0 and got.returncode != 0):
                 return Verification(Outcome.FAILED, compared, reason="different behaviour",
                                     details=[f"input={stdin!r}", f"expected={expected.stdout!r}",
                                              f"got={got.stdout!r} rc={got.returncode} {got.error}"])
         if compared == 0:
-            return Verification(Outcome.UNVERIFIABLE, reason="original fails on every input")
+            reason = "original is nondeterministic" if nondeterministic else "original fails on every input"
+            return Verification(Outcome.UNVERIFIABLE, reason=reason)
         return Verification(Outcome.VERIFIED, compared)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

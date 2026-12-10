@@ -141,7 +141,13 @@ def _c_split(src: Source, fn: ts.Node, names: NameFactory) -> Edit | None:
     call = f"{helper}({', '.join(args)});"
     wrapper_body = "{ " + (call if is_void else "return " + call) + " }"
     indent = src.line_indent(fn)
-    return Edit(fn.start_byte, fn.end_byte, f"{helper_header}{src.t(body)}\n\n{indent}{header}{wrapper_body}")
+    # The helper keeps the original body, which may call the original (recursion): at file level, declare
+    # the wrapper first. (Inside a C++ class, members see each other and redeclaring one is an error.)
+    prototype = ""
+    if fn.parent.type == "translation_unit":
+        prototype = src.slice(fn.start_byte, declarator.end_byte) + ";\n" + indent
+    return Edit(fn.start_byte, fn.end_byte,
+                f"{prototype}{helper_header}{src.t(body)}\n\n{indent}{header}{wrapper_body}")
 
 
 def t7_split_functions(src: Source, rng: random.Random) -> str | None:

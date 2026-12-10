@@ -117,3 +117,12 @@ def test_transform_preserves_behaviour_on_seeds(tid, lang):
         checked += 1
     if tid not in ("T4", "T8"):
         assert checked >= 1
+
+
+def test_t7_recursive_c_function_still_compiles():
+    code = ("#include <stdio.h>\nint count = 0;\nvoid divide(int f, int n)\n{\n    if (n == 1) count++;\n"
+            "    for (int i = f; i <= n; i++) if (n % i == 0) divide(i, n / i);\n}\n"
+            "int main(void) { divide(2, 12); printf(\"%d\\n\", count); return 0; }\n")
+    out = apply("T7", code, "c")
+    assert "void divide(int f, int n);" in out
+    assert verify(code, out, "c").outcome is Outcome.VERIFIED

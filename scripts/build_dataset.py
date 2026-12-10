@@ -13,13 +13,16 @@ BigCloneBench keeps its official CodeXGLUE splits (its functions have no problem
 from __future__ import annotations
 
 import argparse
+import os
 import collections
 import json
 import random
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from codeplag.data.loaders import POJ104_PRELUDE
 from codeplag.data import (Program, build_pairs, load_bigclonebench, load_irplag, load_poj104, save_jsonl,
                            split_problems)
 from codeplag.obfuscate import Outcome, obfuscate, verify
@@ -38,25 +41,35 @@ def seed_programs() -> list[Program]:
     return out
 
 
-def obfuscate_programs(originals: list[Program], per_program: int, rng: random.Random, verify_on: bool,
-                       stats: collections.Counter) -> list[Program]:
+def _make_variant(task: tuple[Program, int, int, bool]) -> tuple[str, Program | None]:
+    """One variant of one original; its own seeded RNG, so results do not depend on scheduling."""
+    prog, k, seed, verify_on = task
+    rng = random.Random(f"{seed}:{prog.id}:{k}")
+    lang = Language(prog.language)
+    v = obfuscate(prog.source, lang, rng)
+    if not v.transforms:
+        return "no_transform", None
+    outcome = "not_checked"
+    if verify_on:
+        prelude = POJ104_PRELUDE[prog.language] if prog.dataset == "poj104" else ""
+        outcome = verify(prog.source, v.source, lang, rng=rng, prelude=prelude).outcome.value
+        if outcome == Outcome.FAILED.value:
+            return outcome, None
+    return outcome, Program(f"{prog.id}~v{k}", prog.problem_id, prog.language, v.source, prog.dataset,
+                            family_id=prog.id, transforms=v.transforms, meta={"verification": outcome})
+
+
+def obfuscate_programs(originals: list[Program], per_program: int, seed: int, verify_on: bool,
+                       stats: collections.Counter, workers: int) -> list[Program]:
+    tasks = [(prog, k, seed, verify_on) for prog in originals for k in range(per_program)]
     variants = []
-    for prog in originals:
-        lang = Language(prog.language)
-        for k in range(per_program):
-            v = obfuscate(prog.source, lang, rng)
-            if not v.transforms:
-                stats["no_transform"] += 1
-                continue
-            outcome = "not_checked"
-            if verify_on:
-                outcome = verify(prog.source, v.source, lang, rng=rng).outcome.value
-                if outcome == Outcome.FAILED.value:
-                    stats["failed"] += 1
-                    continue
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for i, (outcome, variant) in enumerate(pool.map(_make_variant, tasks, chunksize=4), 1):
             stats[outcome] += 1
-            variants.append(Program(f"{prog.id}~v{k}", prog.problem_id, prog.language, v.source, prog.dataset,
-                                    family_id=prog.id, transforms=v.transforms, meta={"verification": outcome}))
+            if variant is not None:
+                variants.append(variant)
+            if i % 200 == 0:
+                print(f"  {i}/{len(tasks)} variants: {dict(stats)}", flush=True)
     return variants
 
 
@@ -67,6 +80,7 @@ def main() -> int:
     ap.add_argument("--no-verify", action="store_true", help="skip behaviour verification (fast, less safe)")
     ap.add_argument("--seeds-only", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
     rng = random.Random(args.seed)
@@ -97,7 +111,7 @@ def main() -> int:
     split_of = split_problems((p.problem_id for p in programs), seed=args.seed)
     originals = [p for p in programs if p.family_id == p.id]
     stats: collections.Counter = collections.Counter()
-    variants = obfuscate_programs(originals, args.variants, rng, not args.no_verify, stats)
+    variants = obfuscate_programs(originals, args.variants, args.seed, not args.no_verify, stats, args.workers)
     programs += variants
     pairs = build_pairs(programs, split_of, rng, annotated=annotated)
 

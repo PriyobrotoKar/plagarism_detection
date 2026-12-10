@@ -33,13 +33,16 @@ def iter_files(path: str | Path) -> Iterator[tuple[PurePosixPath, bytes]]:
                 if not info.is_dir() and not rel.is_absolute() and ".." not in rel.parts:
                     yield rel, zf.read(info)
     elif tarfile.is_tarfile(path):
-        with tarfile.open(path) as tf:
-            for member in sorted(tf.getmembers(), key=lambda m: m.name):
+        # Read in stream order: random access into a compressed tar re-decompresses from the start.
+        items = []
+        with tarfile.open(path, "r|*") as tf:
+            for member in tf:
                 rel = PurePosixPath(member.name)
                 if member.isfile() and not rel.is_absolute() and ".." not in rel.parts:
                     fh = tf.extractfile(member)
                     if fh is not None:
-                        yield rel, fh.read()
+                        items.append((rel, fh.read()))
+        yield from sorted(items, key=lambda item: str(item[0]))
     else:
         raise FileNotFoundError(path)
 
@@ -105,6 +108,28 @@ def load_irplag(path: str | Path, exclude_suspect: bool = True) -> tuple[list[Pr
 _CPP_HINTS = re.compile(r"#\s*include\s*<(iostream|cstdio|cstring|cmath|algorithm|string|vector)>|\bcout\b|\bcin\b|using\s+namespace")
 
 
+# This release of POJ-104 has its #include lines stripped. Sources are kept as distributed; this
+# prelude is prepended only when compiling them for behaviour verification.
+POJ104_PRELUDE = {
+    "c": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <ctype.h>\n",
+    "cpp": "#include <iostream>\n#include <iomanip>\n#include <cstdio>\n#include <cstdlib>\n#include <cstring>\n"
+           "#include <cmath>\n#include <cctype>\n#include <string>\n#include <algorithm>\n#include <vector>\n"
+           "using namespace std;\n",
+}
+
+
+def _c_or_cpp(source: str) -> str:
+    """C++ if it uses C++ I/O or namespaces, or parses as C++ but not as C; otherwise C."""
+    if _CPP_HINTS.search(source):
+        return "cpp"
+    from codeplag.obfuscate.base import Source
+    from codeplag.types import Language
+
+    if Source(source, Language.C).has_errors() and not Source(source, Language.CPP).has_errors():
+        return "cpp"
+    return "c"
+
+
 def load_poj104(path: str | Path) -> list[Program]:
     """POJ-104 (Mou et al. 2016): ProgramData/<problem 1..104>/<n>.txt, independent C/C++ solutions."""
     programs = []
@@ -114,7 +139,7 @@ def load_poj104(path: str | Path) -> list[Program]:
             continue
         source = data.decode("latin-1")
         problem = parts[-2]
-        lang = "cpp" if _CPP_HINTS.search(source) else "c"
+        lang = _c_or_cpp(source)
         programs.append(Program(f"poj104/{problem}/{rel.stem}", f"poj104/{problem}", lang, source, "poj104",
                                 author=f"poj104/{problem}/{rel.stem}"))
     return programs
