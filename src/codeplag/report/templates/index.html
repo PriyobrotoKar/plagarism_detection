@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>codeplag report</title>
+<style>{% include "base.css" %}</style></head><body>
+<header><h1>Source-code similarity report</h1>
+<div class="sub">codeplag {{ report.tool_version }} · {{ report.created }} · {{ report.language }} · model: {{ report.model }}{% if not report.calibrated %} (uncalibrated scores){% endif %}</div></header>
+<main>
+<div class="disclaimer"><strong>Evidence, not a verdict.</strong> {{ report.disclaimer }}</div>
+<div class="cards">
+ <div class="card"><div class="v">{{ report.n_submissions }}</div><div class="k">submissions</div></div>
+ <div class="card"><div class="v">{{ report.n_pairs_total }}</div><div class="k">pairs in cohort</div></div>
+ <div class="card"><div class="v">{{ report.n_candidates }}</div><div class="k">candidates scored</div></div>
+ <div class="card"><div class="v">{{ flagged|length }}</div><div class="k">flagged (p ≥ {{ report.threshold|num }})</div></div>
+ <div class="card"><div class="v">{{ report.clusters|length }}</div><div class="k">groups</div></div>
+</div>
+<section><h2>Probability distribution of candidate pairs</h2>
+<div class="hist">{% for b in histogram %}<div class="{{ 'hot' if b.lo + 0.1 > report.threshold else '' }}" style="height:{{ b.height }}%"><span>{{ b.count }}</span></div>{% endfor %}</div>
+<div class="axis">{% for b in histogram %}<div>{{ '%.1f'|format(b.lo) }}</div>{% endfor %}</div></section>
+{% if report.clusters %}<section><h2>Possible collusion groups</h2><table>
+<tr><th>#</th><th>Members</th><th>Likely source</th><th class="num">Mean p</th><th class="num">Density</th></tr>
+{% for c in report.clusters %}<tr><td>{{ c.id }}</td><td>{{ c.members|join(', ') }}</td>
+<td>{{ c.source or '—' }}{% if c.source_reason %}<br><small>{{ c.source_reason }}</small>{% endif %}</td>
+<td class="num">{{ c.mean_probability|num }}</td><td class="num">{{ c.density|num }}</td></tr>{% endfor %}</table></section>{% endif %}
+<section><h2>Ranked pairs</h2><table>
+<tr><th>Pair</th><th class="num">Probability</th><th class="num">Lexical</th><th class="num">GST</th><th class="num">AST</th><th class="num">Semantic</th><th></th></tr>
+{% for p in report.pairs[:300] %}<tr class="{{ 'flag' if p.flagged else '' }}"><td>{{ p.a }} ↔ {{ p.b }}</td>
+<td class="num"><strong>{{ p.probability|num(3) }}</strong></td><td class="num">{{ p.features.get('lex_jaccard_idf')|num }}</td>
+<td class="num">{{ p.features.get('struct_gst')|num }}</td><td class="num">{{ p.features.get('struct_ast_dice')|num }}</td>
+<td class="num">{{ p.features.get('sem_sim')|num }}</td>
+<td>{% if (p.a, p.b) in pages %}<a href="{{ pages[(p.a, p.b)] }}">evidence →</a>{% endif %}</td></tr>{% endfor %}</table>
+{% if report.pairs|length > 300 %}<p>{{ report.pairs|length - 300 }} lower-ranked pairs are in results.json.</p>{% endif %}</section>
+{% if report.archive_matches %}<section><h2>Matches with earlier years (archive)</h2><table>
+<tr><th>Submission</th><th>Archived</th><th class="num">Probability</th></tr>
+{% for p in report.archive_matches %}<tr><td>{{ p.a }}</td><td>{{ p.b }}</td><td class="num">{{ p.probability|num(3) }}</td></tr>{% endfor %}</table></section>{% endif %}
+{% if report.timings %}<section><h2>Run time</h2><p>{% for k, v in report.timings.items() %}<span class="tag">{{ k }}: {{ '%.1f'|format(v) }} s</span> {% endfor %}</p></section>{% endif %}
+</main></body></html>

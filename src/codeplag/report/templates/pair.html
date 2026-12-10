@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ pair.a }} ↔ {{ pair.b }}</title>
+<style>{% include "base.css" %}</style></head><body>
+<header><h1>{{ pair.a }} ↔ {{ pair.b }}</h1><div class="sub"><a href="../index.html" style="color:#93c5fd">← all pairs</a> · pair {{ number }}</div></header>
+<main>
+<div class="disclaimer"><strong>Evidence, not a verdict.</strong> {{ report.disclaimer }}</div>
+<div class="cards">
+ <div class="card"><div class="v">{{ pair.probability|num(3) }}</div><div class="k">{{ 'probability (calibrated)' if report.calibrated else 'similarity score' }}{% if pair.flagged %} · <strong style="color:#dc2626">flagged</strong>{% endif %}</div></div>
+ {% for key, name in signals %}{% if key in pair.features %}<div class="card"><div class="v">{{ pair.features[key]|num }}</div>
+ <div class="k">{{ name }}{% if key in pair.percentiles %}<br>higher than {{ pair.percentiles[key]|pct }} of pairs{% endif %}</div></div>{% endif %}{% endfor %}
+</div>
+{% if drivers %}<section><h2>What drove the score ({{ 'SHAP, log-odds' if report.calibrated else 'weighted contributions to the average' }})</h2><table>
+{% for d in drivers %}<tr><td style="width:220px">{{ d.name }}</td><td class="num" style="width:70px">{{ '%+.2f'|format(d.value) }}</td>
+<td><div class="bar {{ 'pos' if d.value > 0 else 'neg' }}" style="width:{{ d.width }}%"></div></td></tr>{% endfor %}</table></section>{% endif %}
+{% if regions %}<section><h2>Matching regions</h2><div class="legend">{% for r in regions %}
+<span style="background:{{ r.colour }}">{{ r.kind }}: {{ r.label }} — A {% for s in r.a %}<a href="#a-f{{ s[0] }}-l{{ s[1] }}">{{ s[1] }}–{{ s[2] }}</a> {% endfor %}/ B {% for s in r.b %}<a href="#b-f{{ s[0] }}-l{{ s[1] }}">{{ s[1] }}–{{ s[2] }}</a> {% endfor %}</span>{% endfor %}</div></section>{% endif %}
+<div class="cols">
+{% for side, files, who in [('a', a_files, pair.a), ('b', b_files, pair.b)] %}<div class="code">
+{% for f in files %}<h3>{{ who }} / {{ f.name }}</h3><pre>{% for l in f.lines %}<div class="ln" id="{{ l.id }}"{% if l.colour %} style="background:{{ l.colour }}"{% endif %}><span class="n">{{ l.n }}</span>{{ l.html|safe }}</div>{% endfor %}</pre>{% endfor %}
+</div>{% endfor %}
+</div>
+</main></body></html>
