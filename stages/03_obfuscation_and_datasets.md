@@ -9,11 +9,11 @@ Stage 01 (Tree-sitter ASTs). Can run in parallel with Stages 04/05.
 
 ## Tasks
 ### Public benchmarks (`scripts/download_*.py`, `codeplag/data/`)
-- [ ] IR-Plag (Java, levels L1–L6 + non-plagiarised)
-- [ ] SOCO (FIRE 2014, C & Java)
-- [ ] BigCloneBench in CodeXGLUE pairwise form
-- [ ] POJ-104 (C/C++, 104 problems × 500) — hard negatives
-- [ ] Uniform loader → `Problem`, `Program`, `Pair(label, source, transforms)` records (Parquet/JSONL)
+- [x] IR-Plag (Java, levels L1–L6 + non-plagiarised) — loader + download; data not yet downloaded
+- [ ] SOCO (FIRE 2014, C & Java) — not publicly downloadable; stub loader raises `NotImplementedError`
+- [x] BigCloneBench in CodeXGLUE pairwise form — loader + download; data not yet downloaded
+- [x] POJ-104 (C/C++, 104 problems × 500) — hard negatives; loader + download (needs `gdown`)
+- [x] Uniform loader → `Program`, `Pair(label, kind, transforms, level)` records (JSONL)
 
 ### Obfuscation transformations (AST-based, Tree-sitter)
 | ID | Transformation | Clone type |
@@ -30,25 +30,62 @@ Stage 01 (Tree-sitter ASTs). Can run in parallel with Stages 04/05.
 | T10 | Equivalent expressions (`i++` → `i += 1`) | 4 |
 | T11 | LLM paraphrase (**public benchmark code only**) | 4 |
 
-- [ ] Implement T1–T10 for Python first, then Java, C, C++.
+- [x] Implement T1–T10 for Python, Java, C, C++ (T7: split only, merge not implemented).
 - [ ] T11 LLM paraphrase script (only on public data — report §Privacy).
-- [ ] Random composition of 1–5 transforms; label each variant with the transform list.
-- [ ] **Behaviour verification**: compile/run the variant against the original's test cases; discard failures.
+- [x] Random composition of 1–5 transforms; label each variant with the transform list.
+- [x] **Behaviour verification**: compile/run original and variant on generated inputs; discard failures.
 
 ### Departmental data
-- [ ] Anonymisation script: strip names, roll numbers, e-mails, name-bearing comments; random IDs.
+- [x] Anonymisation script: strip names, roll numbers, e-mails, name-bearing comments; random IDs.
 
 ### Pairs & splits
-- [ ] Positives: (original, variant), IR-Plag/SOCO plagiarised, instructor-confirmed cases.
-- [ ] Hard negatives: independent solutions to the same problem (POJ-104, IR-Plag).
-- [ ] Easy negatives: different problems.
-- [ ] **Split by problem**, 70:15:15; original and its variants always in the same split.
+- [x] Positives: (original, variant), IR-Plag plagiarised (SOCO and instructor-confirmed cases when available).
+- [x] Hard negatives: independent solutions to the same problem (POJ-104, IR-Plag).
+- [x] Easy negatives: different problems.
+- [x] **Split by problem**, 70:15:15; original and its variants always in the same split.
 
 ## Files produced
 `src/codeplag/obfuscate/{base,transforms/*,compose,verify}.py`, `scripts/build_dataset.py`,
-`data/processed/{train,val,test}.parquet`, `data/README.md` (dataset card)
+`data/processed/{programs,pairs}.jsonl` (split stored per pair), `data/README.md` (dataset card)
 
 ## Acceptance criteria
-- Each transform has a unit test showing input → output and that the output still parses.
-- ≥ 95 % of generated variants pass behaviour verification where tests exist.
-- No problem id overlaps between splits (asserted by a test).
+- [x] Each transform has a unit test showing input → output and that the output still parses.
+- [x] ≥ 95 % of generated variants pass behaviour verification where tests exist (100 % on the seeds).
+- [x] No problem id overlaps between splits (asserted by a test).
+
+## Implementation notes
+- **Edits, not regeneration.** Each transform finds sites in the Tree-sitter AST and applies byte-range
+  edits to the original text (`obfuscate/base.py`: `Source`, `Edit`, `apply_edits`), so everything it
+  does not touch keeps its exact formatting. A transform returns `None` when the program has no site.
+- **Conservative by construction.** Renaming (T2) never touches library names, keywords or attribute/
+  method positions (`xs.count` stays when a local `count` exists; library-like names such as `count`
+  are reserved). Reordering (T4) swaps only adjacent call-free statements with disjoint reads/writes. T5
+  in C/C++ inserts prototypes so functions can be shuffled. T8 refuses loops with `continue`, labels or a
+  Python loop variable that is reassigned or read after the loop. T9 turns `if == literal` chains into
+  `switch` only when no branch contains `break`/`continue`. T10 flips comparisons only when neither
+  operand has calls or side effects.
+- **T7** moves a function body into a new helper and leaves a one-line wrapper (always correct).
+  Extracting arbitrary loop bodies and merging/inlining functions need data-flow analysis: not done.
+- **Verification** (`obfuscate/verify.py`): original and variant are compiled (clang for C/C++, javac
+  with the file named after the public class) and run on 8 generated stdin inputs (empty, a count
+  followed by exactly / more / fewer values, plain lists); stdout and exit code must match. Outcomes:
+  `verified`, `failed` (discarded), `unverifiable` (original does not compile or does not run).
+- **Seeds**: `tests/fixtures/seeds/{python,c,cpp,java}/` — three stdin programs per language
+  (stats, primes, grades) written for this stage.
+- **T11 (LLM paraphrase)** is not implemented: it needs an API key and budget; it would run on public
+  benchmark code only.
+- Records are JSONL rather than Parquet (no pandas/pyarrow dependency yet; easy to convert later).
+
+## Results
+- **Per transform on seeds** (12 programs × 3 seeds each): every transform 100 % verified where it
+  applied. T4 has no site in `primes.py`; T8 none in `grades.py`/`primes.py`; T9 none in `stats.py`.
+- **Composed variants** (`scripts/measure_obfuscation.py --per-seed 15`): 180 variants of 1–5
+  transforms, **180/180 verified (100 %)** in C, C++, Java and Python; each transform used 48–62 times.
+- **Robustness on real code** (output must still parse):
+  - 150 Python stdlib modules × 10 transforms: all compile; no crashes. T8 applies to only 14 (few
+    `for i in range(...)` loops whose variable is unused afterwards).
+  - 118 JDK `java.util` files × 10 transforms: all parse after fixing T7 (it used to strip only the
+    `@java` part of `@java.io.Serial`, breaking 6 files); T7 then parsed on 272/272 of 400 JDK files.
+- **Seed dataset** (`scripts/build_dataset.py --seeds-only --variants 2`): 36 programs, 24 verified
+  variants, 48 pairs (obfuscated and hard negatives) across 3 problems, one per split.
+- **Not yet done**: downloading the public benchmarks (needs your go-ahead), SOCO, T11.
