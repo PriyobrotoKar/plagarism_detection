@@ -19,6 +19,7 @@ dependencies = [
   "typer>=0.12",
   "rich>=13",
   "pydantic>=2",
+  "rapidfuzz>=3",
 ]
 
 [project.optional-dependencies]

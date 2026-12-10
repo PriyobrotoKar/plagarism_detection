@@ -7,6 +7,12 @@ C_LIBRARY = frozenset(
     time toupper tolower isdigit isalpha isspace""".split()
 )
 C_ALWAYS = frozenset({"NULL", "EOF", "stdin", "stdout", "stderr", "INT_MAX", "INT_MIN"})
+C_CF_SYMBOLS = {
+    "for_statement": "L", "while_statement": "L", "do_statement": "L",
+    "if_statement": "B", "switch_statement": "B", "conditional_expression": "B",
+    "call_expression": "C",
+    "return_statement": "R",
+}
 
 ADAPTER = Adapter(
     language="c",
@@ -19,4 +25,6 @@ ADAPTER = Adapter(
     library_names=C_LIBRARY,
     always_keep=C_ALWAYS,
     call_contexts=frozenset({"call_expression", "field_expression"}),
+    binary_types=frozenset({"binary_expression"}),
+    cf_symbols=C_CF_SYMBOLS,
 )

@@ -27,6 +27,11 @@ class Adapter:
     call_contexts: frozenset[str] = frozenset()
     # Non-`identifier` identifier-like types (type names, namespaces) kept if in library_names anywhere.
     library_type_contexts: frozenset[str] = field(default_factory=frozenset)
+    # --- structural stage (codeplag.structural) ---
+    # Binary-operator node types whose operands may be sorted when the operator is commutative.
+    binary_types: frozenset[str] = frozenset()
+    # Control-flow skeleton symbols: node type -> L (loop) | B (branch) | C (call) | R (return).
+    cf_symbols: dict[str, str] = field(default_factory=dict)
 
     @property
     def leaf_like(self) -> frozenset[str]:

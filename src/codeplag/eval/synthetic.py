@@ -104,3 +104,65 @@ def build_cohort(n_honest: int = 100, n_plagiarised: int = 40, seed: int = 0) ->
         truth.add(pair)
         kinds_used[pair] = kind
     return Cohort(submissions=subs), truth, kinds_used
+
+
+# --------------------------------------------------------------------------------------------------
+# Source-level Python disguises (real programs, so syntax-tree measures can be tested).
+# ast.unparse drops comments and reformats the code, which is itself disguise T1.
+# --------------------------------------------------------------------------------------------------
+
+import ast  # noqa: E402
+
+
+def stdlib_sources(count: int | None = None, seed: int = 0, min_tokens: int = 400, max_tokens: int = 6000) -> list[tuple[str, str]]:
+    """(module name, source) of standard-library modules, same selection as `stdlib_programs`."""
+    lib = Path(sysconfig.get_paths()["stdlib"])
+    out = []
+    for norm in stdlib_programs(count, seed, min_tokens, max_tokens):
+        path = lib / (norm.submission.id.replace(".", "/") + ".py")
+        out.append((norm.submission.id, path.read_text(errors="replace")))
+    return out
+
+
+def reorder_functions_source(source: str, rng: random.Random) -> str:
+    """T5: shuffle top-level functions and classes among their own positions."""
+    tree = ast.parse(source)
+    slots = [i for i, node in enumerate(tree.body) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+    moved = [tree.body[i] for i in slots]
+    rng.shuffle(moved)
+    for i, node in zip(slots, moved):
+        tree.body[i] = node
+    return ast.unparse(tree)
+
+
+class _DeadCodeInserter(ast.NodeTransformer):
+    def __init__(self, every: int, rng: random.Random) -> None:
+        self.every, self.rng, self.count = every, rng, 0
+
+    def _dead(self) -> ast.stmt:
+        self.count += 1
+        if self.rng.random() < 0.5:
+            return ast.parse(f"_unused_{self.count} = {self.rng.randrange(100)}").body[0]
+        return ast.parse(f"if False:\n    _unused_{self.count} = None").body[0]
+
+    def _pad(self, body: list[ast.stmt]) -> list[ast.stmt]:
+        out = []
+        for i, stmt in enumerate(body, 1):
+            out.append(stmt)
+            if i % self.every == 0 and not isinstance(stmt, (ast.Return, ast.Raise, ast.Continue, ast.Break)):
+                out.append(self._dead())
+        return out
+
+    def generic_visit(self, node: ast.AST) -> ast.AST:
+        super().generic_visit(node)
+        for name in ("body", "orelse", "finalbody"):
+            value = getattr(node, name, None)
+            if isinstance(value, list) and value and isinstance(value[0], ast.stmt):
+                setattr(node, name, self._pad(value))
+        return node
+
+
+def insert_dead_code_source(source: str, every: int, rng: random.Random) -> str:
+    """T6: insert a dead statement after every `every`-th statement of every block."""
+    tree = _DeadCodeInserter(every, rng).visit(ast.parse(source))
+    return ast.unparse(ast.fix_missing_locations(tree))

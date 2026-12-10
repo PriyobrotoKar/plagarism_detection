@@ -15,4 +15,11 @@ ADAPTER = Adapter(
         heapq heappush heappop itertools functools reduce""".split()
     ),
     call_contexts=frozenset({"call", "attribute"}),
+    binary_types=frozenset({"binary_operator", "boolean_operator", "comparison_operator"}),
+    cf_symbols={
+        "for_statement": "L", "while_statement": "L", "for_in_clause": "L",
+        "if_statement": "B", "elif_clause": "B", "conditional_expression": "B", "match_statement": "B",
+        "call": "C",
+        "return_statement": "R",
+    },
 )

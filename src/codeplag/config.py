@@ -24,6 +24,7 @@ class LexicalConfig(BaseModel):
 
 class StructuralConfig(BaseModel):
     gst_min_match: int = 9  # L_min
+    gst_initial_search: int = 20  # first RKR search length s
     ast_min_height: int = 3  # h_min
 
 

@@ -21,4 +21,11 @@ ADAPTER = Adapter(
     ),
     call_contexts=frozenset({"method_invocation", "field_access"}),
     library_type_contexts=frozenset({"type_identifier"}),
+    binary_types=frozenset({"binary_expression"}),
+    cf_symbols={
+        "for_statement": "L", "enhanced_for_statement": "L", "while_statement": "L", "do_statement": "L",
+        "if_statement": "B", "switch_expression": "B", "switch_statement": "B", "ternary_expression": "B",
+        "method_invocation": "C", "object_creation_expression": "C",
+        "return_statement": "R",
+    },
 )

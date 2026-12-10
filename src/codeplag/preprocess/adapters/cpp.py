@@ -1,5 +1,5 @@
 from .base import Adapter
-from .c import C_ALWAYS, C_LIBRARY
+from .c import C_ALWAYS, C_CF_SYMBOLS, C_LIBRARY
 
 ADAPTER = Adapter(
     language="cpp",
@@ -23,4 +23,6 @@ ADAPTER = Adapter(
         {"call_expression", "field_expression", "qualified_identifier", "template_function"}
     ),
     library_type_contexts=frozenset({"type_identifier", "namespace_identifier", "field_identifier"}),
+    binary_types=frozenset({"binary_expression"}),
+    cf_symbols=C_CF_SYMBOLS | {"for_range_loop": "L"},
 )
