@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 class PreprocessConfig(BaseModel):
     min_tokens: int = 50  # trivial-submission threshold
+    template_k: int = 12  # k-gram length used to match instructor template code
     keep_library_calls: bool = True
 
 

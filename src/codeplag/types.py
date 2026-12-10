@@ -14,12 +14,23 @@ class Language(str, Enum):
     PYTHON = "python"
 
 
+LANGUAGE_EXTENSIONS: dict[Language, frozenset[str]] = {
+    Language.C: frozenset({".c", ".h"}),
+    Language.CPP: frozenset({".cpp", ".cc", ".cxx", ".c++", ".hpp", ".hh", ".hxx", ".h"}),
+    Language.JAVA: frozenset({".java"}),
+    Language.PYTHON: frozenset({".py"}),
+}
+
+# Default language per extension (".h" defaults to C; pass lang="cpp" to treat it as C++).
 EXTENSIONS: dict[str, Language] = {
     ".c": Language.C,
     ".h": Language.C,
     ".cpp": Language.CPP,
     ".cc": Language.CPP,
     ".cxx": Language.CPP,
+    ".c++": Language.CPP,
+    ".hh": Language.CPP,
+    ".hxx": Language.CPP,
     ".hpp": Language.CPP,
     ".java": Language.JAVA,
     ".py": Language.PYTHON,
@@ -57,7 +68,7 @@ class Token:
 class NormalisedSubmission:
     submission: Submission
     tokens: list[Token]
-    tree: object | None = None  # Tree-sitter tree (one per file); typed loosely to avoid hard dep
+    trees: list[object] = field(default_factory=list)  # one Tree-sitter tree per file
     error_nodes: int = 0
     template_fraction_removed: float = 0.0
     trivial: bool = False
