@@ -9,27 +9,27 @@
 <line x1="60" x2="740" y1="40.0" y2="40.0" stroke="#e2e8f0"/><text x="54" y="44.0" text-anchor="end">1.00</text>
 <text transform="translate(16,155.0) rotate(-90)" text-anchor="middle">recall</text>
 <rect x="71.3" y="40.0" width="21.7" height="230.0" fill="#2563eb"><title>hybrid fusion L1: 1.000</title></rect>
-<rect x="94.0" y="183.8" width="21.7" height="86.2" fill="#f97316"><title>fusion w/o semantic L1: 0.375</title></rect>
+<rect x="94.0" y="40.0" width="21.7" height="230.0" fill="#f97316"><title>fusion w/o semantic L1: 1.000</title></rect>
 <rect x="116.7" y="40.0" width="21.7" height="230.0" fill="#16a34a"><title>score average L1: 1.000</title></rect>
 <rect x="139.3" y="40.0" width="21.7" height="230.0" fill="#9333ea"><title>winnowing only L1: 1.000</title></rect>
 <text x="116.7" y="286" text-anchor="middle">L1</text>
-<rect x="184.7" y="68.8" width="21.7" height="201.2" fill="#2563eb"><title>hybrid fusion L2: 0.875</title></rect>
-<rect x="207.3" y="183.8" width="21.7" height="86.2" fill="#f97316"><title>fusion w/o semantic L2: 0.375</title></rect>
+<rect x="184.7" y="97.5" width="21.7" height="172.5" fill="#2563eb"><title>hybrid fusion L2: 0.750</title></rect>
+<rect x="207.3" y="40.0" width="21.7" height="230.0" fill="#f97316"><title>fusion w/o semantic L2: 1.000</title></rect>
 <rect x="230.0" y="40.0" width="21.7" height="230.0" fill="#16a34a"><title>score average L2: 1.000</title></rect>
 <rect x="252.7" y="40.0" width="21.7" height="230.0" fill="#9333ea"><title>winnowing only L2: 1.000</title></rect>
 <text x="230.0" y="286" text-anchor="middle">L2</text>
 <rect x="298.0" y="68.8" width="21.7" height="201.2" fill="#2563eb"><title>hybrid fusion L3: 0.875</title></rect>
-<rect x="320.7" y="183.8" width="21.7" height="86.2" fill="#f97316"><title>fusion w/o semantic L3: 0.375</title></rect>
+<rect x="320.7" y="126.2" width="21.7" height="143.8" fill="#f97316"><title>fusion w/o semantic L3: 0.625</title></rect>
 <rect x="343.3" y="40.0" width="21.7" height="230.0" fill="#16a34a"><title>score average L3: 1.000</title></rect>
 <rect x="366.0" y="126.2" width="21.7" height="143.8" fill="#9333ea"><title>winnowing only L3: 0.625</title></rect>
 <text x="343.3" y="286" text-anchor="middle">L3</text>
-<rect x="411.3" y="142.2" width="21.7" height="127.8" fill="#2563eb"><title>hybrid fusion L4: 0.556</title></rect>
+<rect x="411.3" y="167.8" width="21.7" height="102.2" fill="#2563eb"><title>hybrid fusion L4: 0.444</title></rect>
 <rect x="434.0" y="218.9" width="21.7" height="51.1" fill="#f97316"><title>fusion w/o semantic L4: 0.222</title></rect>
 <rect x="456.7" y="91.1" width="21.7" height="178.9" fill="#16a34a"><title>score average L4: 0.778</title></rect>
 <rect x="479.3" y="193.3" width="21.7" height="76.7" fill="#9333ea"><title>winnowing only L4: 0.333</title></rect>
 <text x="456.7" y="286" text-anchor="middle">L4</text>
 <rect x="524.7" y="167.8" width="21.7" height="102.2" fill="#2563eb"><title>hybrid fusion L5: 0.444</title></rect>
-<rect x="547.3" y="244.4" width="21.7" height="25.6" fill="#f97316"><title>fusion w/o semantic L5: 0.111</title></rect>
+<rect x="547.3" y="193.3" width="21.7" height="76.7" fill="#f97316"><title>fusion w/o semantic L5: 0.333</title></rect>
 <rect x="570.0" y="116.7" width="21.7" height="153.3" fill="#16a34a"><title>score average L5: 0.667</title></rect>
 <rect x="592.7" y="244.4" width="21.7" height="25.6" fill="#9333ea"><title>winnowing only L5: 0.111</title></rect>
 <text x="570.0" y="286" text-anchor="middle">L5</text>

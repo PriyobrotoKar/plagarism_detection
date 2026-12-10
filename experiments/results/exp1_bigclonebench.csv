@@ -1,8 +1,8 @@
 system,precision,recall,f1,f0.5,fpr,tp,fp,fn,tn,roc_auc,average_precision,recall_at_1pct_fpr,threshold,pairs,positives
-"hybrid fusion (ours, no BCB tuning)",1.0,0.025,0.0488,0.1136,0.0,25,0,975,1000,0.7039,0.744,0.167,0.8144,2000,1000
+"hybrid fusion (ours, no BCB tuning)",1.0,0.03,0.0583,0.1339,0.0,30,0,970,1000,0.6668,0.711,0.157,0.7695,2000,1000
 score average (threshold tuned on BCB val),0.6653,0.825,0.7366,0.6921,0.415,825,415,175,585,0.801,0.8013,0.168,0.1131,2000,1000
 winnowing (lex_jaccard_idf) (threshold tuned on BCB val),0.5,1.0,0.6667,0.5556,1.0,1000,1000,0,0,0.5417,0.5438,0.091,0.0,2000,1000
 GST (threshold tuned on BCB val),0.5374,0.891,0.6704,0.5837,0.767,891,767,109,233,0.6371,0.6575,0.084,0.0146,2000,1000
 AST dice (threshold tuned on BCB val),0.5401,0.909,0.6776,0.5878,0.774,909,774,91,226,0.637,0.6433,0.084,0.018,2000,1000
 UniXcoder (sem_sim) (threshold tuned on BCB val),0.6794,0.905,0.7762,0.7151,0.427,905,427,95,573,0.8402,0.8361,0.205,0.3004,2000,1000
-"hybrid fusion, threshold re-tuned on BCB val",0.5804,0.787,0.6681,0.6125,0.569,787,569,213,431,0.7039,0.744,0.167,0.0001,2000,1000
+"hybrid fusion, threshold re-tuned on BCB val",0.5,1.0,0.6667,0.5556,1.0,1000,1000,0,0,0.6668,0.711,0.157,0.0,2000,1000

@@ -16,6 +16,7 @@ from pathlib import Path
 import typer
 
 from codeplag import __version__
+from codeplag.fusion.explain import top_contributions
 
 app = typer.Typer(help="Hybrid source-code plagiarism detector.", no_args_is_help=True, add_completion=False)
 
@@ -133,7 +134,7 @@ def compare(
     shap = model.explain([pair.features])[0]
     result = {"a": pair.a, "b": pair.b, "probability": prob, "flagged": prob >= model.threshold,
               "model": model.kind, "features": pair.features,
-              "top_drivers": sorted(shap.items(), key=lambda kv: -abs(kv[1]))[:5],
+              "top_drivers": top_contributions(shap),
               "function_matches": [(c.a_name, c.b_name, round(c.score, 3)) for c in pair.chunk_matches]}
     if as_json:
         typer.echo(json.dumps(result, indent=2, default=float))

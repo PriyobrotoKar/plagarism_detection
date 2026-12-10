@@ -68,8 +68,10 @@ Pre-trained vs fine-tuned, chunk-level `sem_sim` (full table in `docs/model_card
 | fine-tuned (epoch 2) | **0.996** | **1.8%** | **0.992** | **4.7%** |
 
 Both acceptance criteria on validation are met (higher ROC-AUC, lower hard-negative FPR), and the gain
-holds on the untouched test split. In the fusion model the encoder raises recall on real IR-Plag
-plagiarism from 39% to 63% (Stage 06).
+holds on the untouched test split. In the fusion model the semantic group is the one whose removal
+costs most (F1 0.971 → 0.964, recall at 1% FPR 0.961 → 0.935), and using the pre-trained instead of the
+fine-tuned encoder costs most of that (Stage 11, Exp 4). Copy retrieval on POJ-104 (MAP@R by family)
+rises from 0.485 to 0.957.
 
 Training: 3 epochs × 205 steps, final loss ~0.02; epoch 1 took 25 min + validation, total ≈ 2 h on M2/MPS.
 CPU embedding throughput (acceptance "300 submissions in a few minutes"): Stage 11, `exp5_runtime.csv`.

@@ -52,29 +52,39 @@ Stages 02, 04, 05 (scores), Stage 03 (labels). Libraries: `xgboost` (LightGBM al
 
 ## Deviations
 * **Calibration**: the plan said isotonic regression on the validation set. Validation turned out nearly
-  separable (ROC-AUC 0.9999), so isotonic mapped 661 of 2,022 test pairs to exactly 1.0: the F0.5 threshold
-  became 1.0, ties cut test ROC-AUC from 0.9989 to 0.9948, and reports would have said "probability 1.000".
-  Platt scaling on the classifier's log-odds, fitted on 5-fold out-of-fold training predictions plus
-  validation (11,891 pairs), keeps the ranking, gives a usable threshold (0.81) and a *lower* test ECE
-  (0.0077 vs 0.0103) with identical F1/F0.5. Isotonic remains available (`calibration="isotonic"`).
-* **Acceptance "beats score averaging on validation F1"**: compared at F1-tuned thresholds for both
-  (the deployed fusion threshold is tuned for F0.5, i.e. precision): fusion 0.9930 vs average 0.9909 on
-  validation, 0.9779 vs 0.9667 on test.
+  separable (ROC-AUC 0.9999), so isotonic mapped about a third of the test pairs to exactly 1.0: the F0.5
+  threshold became 1.0, ties cut test ROC-AUC from 0.9989 to 0.9948, and reports would have said
+  "probability 1.000". Platt scaling on the classifier's log-odds, fitted on 5-fold out-of-fold training
+  predictions plus validation (11,891 pairs), keeps the ranking, gives a usable threshold and a lower test
+  ECE with identical F1/F0.5. Isotonic remains available (`calibration="isotonic"`). Displays show
+  ">0.999" rather than rounding to 1.000.
+* **Language features dropped from the deployed model** (`scripts/train_fusion.py --with-language` keeps
+  them). With them the model learned "Java ⇒ less likely plagiarised" (SHAP −2.3 on a clear Java copy),
+  an artefact of dataset composition: all Java comes from IR-Plag, whose independent solutions are
+  unusually alike. Without them test F1 is unchanged (0.971) and the no-semantic model improves
+  (F1 0.953 → 0.964; real IR-Plag plagiarism recall 0.39 → 0.71). Found by the end-to-end test, where a
+  Java copy with GST 0.93 was not flagged. Context features (language, cohort mean) are also kept out
+  of the "top drivers" shown to reviewers; the full SHAP vector stays in `results.json`.
+* **Acceptance "beats score averaging on validation F1"**: at F1-tuned thresholds for both (the deployed
+  fusion threshold is tuned for F0.5, i.e. precision) they **tie on validation** (0.991 vs 0.991, the
+  validation set is nearly separable for both); on the untouched test split fusion is ahead (0.974 vs
+  0.967), with much higher precision at the deployed threshold (0.980 vs 0.944) and a third of the
+  hard-negative false positives (Stage 11, Exp 3).
 
 ## Results (`models/fusion/report.json`, test split: 2,022 pairs never seen in training or tuning)
 
 | model | P | R | F1 | F0.5 | ROC-AUC | AP | ECE |
 |---|---|---|---|---|---|---|---|
-| fusion (fine-tuned UniXcoder), threshold 0.814 | 0.980 | 0.961 | **0.971** | **0.977** | **0.9989** | 0.998 | **0.008** |
-| same model, semantic stage switched off | 0.974 | 0.933 | 0.953 | 0.965 | 0.9977 | – | – |
-| fusion trained without semantic (`models/fusion-nosem`) | 0.972 | 0.935 | 0.953 | 0.965 | 0.9974 | 0.995 | 0.014 |
-| score average (F1-tuned threshold) | 0.944 | 0.991 | 0.967 | 0.953 | 0.9977 | 0.995 | – |
+| fusion (fine-tuned UniXcoder), 17 features, threshold 0.770 | 0.980 | 0.961 | **0.971** | **0.977** | **0.999** | **0.998** | **0.008** |
+| same model, semantic stage switched off at inference | 0.971 | 0.945 | 0.958 | 0.966 | 0.998 | – | – |
+| fusion trained without semantic (`models/fusion-nosem`), threshold 0.643 | 0.967 | 0.960 | 0.964 | 0.966 | 0.998 | 0.996 | 0.010 |
+| score average (F1-tuned threshold) | 0.944 | 0.991 | 0.967 | 0.953 | 0.998 | 0.995 | – |
 
-Flag rate on test by pair kind (fusion): obfuscated copies 98.9%, real IR-Plag plagiarism 62.7%,
+Flag rate on test by pair kind (fusion): obfuscated copies 99.0%, real IR-Plag plagiarism 60.8%,
 **same-problem independent solutions (hard negatives) 1.9%**, different-problem pairs 0%.
-IR-Plag levels L1–L6: 100 / 88 / 75 / 56 / 44 / 22% (without semantic: 88 / 88 / 38 / 22 / 11 / 0%) —
-the encoder is what catches the semantic-level disguises (L4–L6), but they remain the hardest.
+IR-Plag levels L1–L6: 100 / 75 / 88 / 44 / 44 / 22% (the model trained without semantic, with its lower
+threshold: 100 / 100 / 100 / 56 / 56 / 22%, at 3.3% hard-negative FPR instead of 1.9%).
 
-Feature importance (gain): GST 0.50, AST Dice 0.37, then semantic (`sem_sim` .023, `sem_max` .022).
-Validation ECE 0.005, reliability table in `report.json`. Ablations by feature group: Stage 11
-(`experiments/results/exp4_ablation.csv`).
+Feature importance (gain): GST 0.46, AST Dice 0.34, lexical containment 0.08, semantic (`sem_sim` .033,
+`sem_max` .023). Validation ECE 0.005; reliability table in `report.json`, diagram in
+`experiments/results/figures/reliability.svg`. Ablations: Stage 11.

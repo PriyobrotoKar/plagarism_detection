@@ -36,10 +36,12 @@
 
 ## fusion
 
-XGBoost on 21 pair features (lexical, structural, semantic, size, language, cohort context), Platt
-calibration on out-of-fold training + validation predictions, flagging threshold 0.814 (F0.5-optimal on
-validation). Test: precision 0.980, recall 0.961, F1 0.971, ROC-AUC 0.999, ECE 0.008; same-problem
-independent solutions flagged 1.9%. Details and ablations: `stages/06_fusion.md`, `stages/11_evaluation.md`.
+XGBoost on 17 pair features (lexical, structural, semantic, size, cohort context; language one-hots
+removed as a dataset shortcut), Platt calibration on out-of-fold training + validation predictions,
+flagging threshold 0.770 (F0.5-optimal on validation). Test: precision 0.980, recall 0.961, F1 0.971,
+ROC-AUC 0.999, ECE 0.008; same-problem independent solutions flagged 1.9%. Does not transfer to
+BigCloneBench functional clones (by design: those are independent implementations). Details and
+ablations: `stages/06_fusion.md`, `stages/11_evaluation.md`.
 
 ## Intended use
 

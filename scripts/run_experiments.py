@@ -148,6 +148,11 @@ def exp_ablation(split, bundle, pretrained_split=None, seed=0) -> list[dict]:
     ytr, yv = labels(split["train"]), labels(split["val"])
     out = [_evaluate_bundle("full model", bundle, split)]
     for group, feats in GROUPS.items():
+        if not any(f in bundle.feature_names for f in feats):  # e.g. language: not used by the model
+            keep = (*bundle.feature_names, *feats)
+            b, _ = train_fusion(split["train"], ytr, split["val"], yv, keep, seed=seed, log=lambda r: None)
+            out.append(_evaluate_bundle(f"with {group} features", b, split, {"dropped": f"+{group}"}))
+            continue
         keep = tuple(f for f in bundle.feature_names if f not in feats)
         b, _ = train_fusion(split["train"], ytr, split["val"], yv, keep, seed=seed,
                             semantic_dropout=0.2 if any(f in keep for f in SEMANTIC) else 0.0, log=lambda r: None)

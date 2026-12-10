@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from .features import GROUPS
 
+# Context features (language, cohort mean) shift the score but are not evidence about the pair itself;
+# reviewers are shown the evidence features only (the full SHAP vector stays in results.json).
+CONTEXT = (*GROUPS["language"], "cohort_sem_mean")
+
 
 def top_contributions(shap_values: dict[str, float], k: int = 5) -> list[tuple[str, float]]:
-    return sorted(shap_values.items(), key=lambda kv: -abs(kv[1]))[:k]
+    evidence = {f: v for f, v in shap_values.items() if f not in CONTEXT}
+    return sorted(evidence.items(), key=lambda kv: -abs(kv[1]))[:k]
 
 
 def by_group(shap_values: dict[str, float]) -> dict[str, float]:

@@ -1,16 +1,16 @@
 system,negatives,dataset,pairs,fpr_at_threshold,false_positives,score_p50,score_p95,score_max
-hybrid fusion (ours),hard_negative,all,674,0.0193,13,0.0001,0.0784,0.9992
-hybrid fusion (ours),hard_negative,irplag,27,0.2593,7,0.1613,0.9559,0.975
-hybrid fusion (ours),hard_negative,poj104,647,0.0093,6,0.0001,0.0342,0.9992
-hybrid fusion (ours),easy_negative,all,674,0.0,0,0.0001,0.0001,0.0008
-hybrid fusion (ours),easy_negative,irplag,50,0.0,0,0.0001,0.0001,0.0001
-hybrid fusion (ours),easy_negative,poj104,624,0.0,0,0.0001,0.0001,0.0008
-fusion without semantic,hard_negative,all,674,0.0267,18,0.0002,0.2006,0.9989
-fusion without semantic,hard_negative,irplag,27,0.1111,3,0.1257,0.8061,0.8397
-fusion without semantic,hard_negative,poj104,647,0.0232,15,0.0002,0.0948,0.9989
-fusion without semantic,easy_negative,all,674,0.0,0,0.0001,0.0004,0.006
-fusion without semantic,easy_negative,irplag,50,0.0,0,0.0001,0.0002,0.0004
-fusion without semantic,easy_negative,poj104,624,0.0,0,0.0001,0.0004,0.006
+hybrid fusion (ours),hard_negative,all,674,0.0193,13,0.0,0.1268,0.9985
+hybrid fusion (ours),hard_negative,irplag,27,0.2963,8,0.0959,0.9736,0.9848
+hybrid fusion (ours),hard_negative,poj104,647,0.0077,5,0.0,0.0315,0.9985
+hybrid fusion (ours),easy_negative,all,674,0.0,0,0.0,0.0001,0.0005
+hybrid fusion (ours),easy_negative,irplag,50,0.0,0,0.0,0.0,0.0001
+hybrid fusion (ours),easy_negative,poj104,624,0.0,0,0.0,0.0001,0.0005
+fusion without semantic,hard_negative,all,674,0.0326,22,0.0001,0.291,0.9944
+fusion without semantic,hard_negative,irplag,27,0.2963,8,0.2144,0.9707,0.9789
+fusion without semantic,hard_negative,poj104,647,0.0216,14,0.0001,0.0969,0.9944
+fusion without semantic,easy_negative,all,674,0.0,0,0.0,0.0002,0.0036
+fusion without semantic,easy_negative,irplag,50,0.0,0,0.0,0.0001,0.0001
+fusion without semantic,easy_negative,poj104,624,0.0,0,0.0,0.0002,0.0036
 score average,hard_negative,all,674,0.0593,40,0.1835,0.4328,0.641
 score average,hard_negative,irplag,27,0.6667,18,0.4615,0.6231,0.641
 score average,hard_negative,poj104,647,0.034,22,0.1798,0.371,0.5905

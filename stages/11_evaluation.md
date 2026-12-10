@@ -55,41 +55,44 @@ All detection stages (01–08), datasets (03).
 
 ## Results
 
+Differences below about ±0.01 in F1 are within noise: the test split has 674 positive pairs, so one
+standard error of F1 is roughly 0.006.
+
 ### Exp 1 — overall (test split)
 | system | P | R | F1 | F0.5 | ROC-AUC | AP | recall @ 1% FPR |
 |---|---|---|---|---|---|---|---|
-| **hybrid fusion (ours)** | **0.980** | 0.961 | **0.971** | **0.977** | **0.999** | **0.998** | **0.963** |
-| fusion without semantic stage | 0.972 | 0.935 | 0.953 | 0.965 | 0.997 | 0.995 | 0.915 |
+| **hybrid fusion (ours)** | **0.980** | 0.961 | **0.971** | **0.977** | **0.999** | **0.998** | **0.961** |
+| fusion trained without semantic | 0.967 | 0.960 | 0.964 | 0.966 | 0.998 | 0.996 | 0.935 |
 | score average (4 signals) | 0.944 | 0.991 | 0.967 | 0.953 | 0.998 | 0.995 | 0.936 |
-| winnowing only (Stage 1, MOSS-style) | 0.921 | 0.938 | 0.929 | 0.925 | 0.986 | 0.979 | 0.825 |
-| GST only (JPlag-style) | 0.887 | 0.993 | 0.937 | 0.907 | 0.994 | 0.985 | 0.818 |
+| winnowing only (Stage 1, MOSS-style) | 0.921 | 0.938 | 0.929 | 0.924 | 0.986 | 0.979 | 0.825 |
+| GST only (JPlag-style) | 0.887 | 0.993 | 0.937 | 0.906 | 0.994 | 0.985 | 0.818 |
 | AST subtree Dice only | 0.882 | 0.991 | 0.934 | 0.902 | 0.995 | 0.990 | 0.874 |
-| control-flow skeleton only | 0.821 | 0.875 | 0.847 | 0.831 | 0.935 | 0.916 | 0.616 |
+| control-flow skeleton only | 0.821 | 0.875 | 0.847 | 0.831 | 0.934 | 0.916 | 0.616 |
 | fine-tuned UniXcoder only | 0.928 | 0.932 | 0.930 | 0.928 | 0.992 | 0.982 | 0.749 |
 
-The F1 ≥ 0.90 target is met overall. Per dataset: POJ-104 F1 0.991; **IR-Plag test case F1 0.811**
-(P 0.896, R 0.741: 81 positives, 27 hard negatives) — below target. On that single small case the score
-average does better (F1 0.888): fusion's precision-oriented threshold costs recall on IR-Plag's
-semantic-level plagiarism (below), and IR-Plag's independent solutions of a tiny task are themselves
-very similar (26% of them exceed the fusion threshold). One test case is too little to tune on; this is
-the clearest place where more labelled course data would help.
+The F1 ≥ 0.90 target is met overall. Per dataset: POJ-104 F1 0.991 (593 positives); **IR-Plag test
+case F1 0.813** (P 0.884, R 0.753; 81 positives, 27 hard negatives) — below target. On that single small
+case the score average (0.888) and the no-semantic model (0.852) do better: fusion's precision-oriented
+threshold costs recall on IR-Plag's semantic-level plagiarism (below), and IR-Plag's independent
+solutions of a tiny task are themselves very alike (30% of them exceed the fusion threshold, 67% the
+average's). One test case is too little to tune on; this is where labelled course data would help most.
 
-**Cross-dataset: BigCloneBench** (`exp1_bigclonebench.csv`; 2,000 label-balanced test pairs, Java methods,
-never seen in training):
+**Cross-dataset: BigCloneBench** (`exp1_bigclonebench.csv`; 2,000 label-balanced test pairs of Java
+methods, never seen in training):
 
 | system | P | R | F1 | ROC-AUC |
 |---|---|---|---|---|
-| hybrid fusion, deployed threshold | 1.000 | 0.025 | 0.049 | 0.704 |
-| hybrid fusion, threshold re-tuned on BCB val | 0.580 | 0.787 | 0.668 | 0.704 |
+| hybrid fusion, deployed threshold | 1.000 | 0.030 | 0.058 | 0.667 |
+| hybrid fusion, threshold re-tuned on BCB val | 0.500 | 1.000 | 0.667 | 0.667 |
 | score average (BCB-tuned) | 0.665 | 0.825 | 0.737 | 0.801 |
 | fine-tuned UniXcoder only (BCB-tuned) | 0.679 | 0.905 | 0.776 | 0.840 |
 | winnowing only (BCB-tuned) | 0.500 | 1.000 | 0.667 | 0.542 |
 
 The detector does **not** transfer to BigCloneBench, and this is expected rather than a defect: BCB's
-"clones" are mostly independently written methods with the same functionality (weak Type-3/Type-4), which
-is precisely the *hard negative* the model is trained not to flag (an honest student's solution to the
-same task). Clone detection and plagiarism detection disagree on these pairs; the report should present
-BCB as evidence of that distinction, not as a benchmark the system should win.
+"clones" are mostly independently written methods with the same functionality (weak Type-3/Type-4),
+which is precisely the *hard negative* the model is trained not to flag (an honest student's solution to
+the same task). Clone detection and plagiarism detection disagree on these pairs; the report should
+present BCB as evidence of that distinction, not as a benchmark the system should win.
 
 **Retrieval (MAP@R, POJ-104 test: 893 programs, 15 problems; `exp_retrieval_map_at_r.csv`)**
 
@@ -99,46 +102,54 @@ BCB as evidence of that distinction, not as a benchmark the system should win.
 | fine-tuned | **0.957** | 0.461 |
 
 ### Exp 2 — robustness (recall at 1% FPR, test)
-* Every single transform T1–T10: fusion ≥ 0.93 (T5 0.93, all others ≥ 0.97); winnowing only 0.68–0.90.
-* Composition: 1–4 transforms 1.00; 5 transforms 0.948 (without semantic 0.911, average 0.844,
-  winnowing 0.644, encoder alone 0.563).
-* IR-Plag levels L1–L6 (8–9 pairs each): 1.00 / 0.88 / 0.88 / 0.56 / 0.44 / 0.22; without the semantic stage
-  0.38 / 0.38 / 0.38 / 0.22 / 0.11 / 0.00. Level 6 (algorithmic rewrites) remains mostly undetected.
-* Real IR-Plag plagiarism pairs overall: 0.65 (without semantic 0.24).
-* Figures: `figures/robustness_transforms.svg`, `robustness_composition.svg`, `robustness_irplag_levels.svg`.
+| | single transform T1–T10 (min–max) | 1 / 2 / 3 / 4 / 5 composed | IR-Plag L1–L6 | real IR-Plag pairs |
+|---|---|---|---|---|
+| **hybrid fusion** | **0.970–1.000** | 1.00 / 1.00 / 1.00 / 1.00 / **0.956** | 1.00 / 0.75 / 0.88 / 0.44 / 0.44 / 0.22 | 0.61 |
+| fusion trained without semantic | 0.911–0.976 | 1.00 / 1.00 / 0.97 / 0.97 / 0.92 | 1.00 / 1.00 / 0.62 / 0.22 / 0.33 / 0.00 | 0.51 |
+| score average | 0.905–0.976 | 1.00 / 1.00 / 0.98 / 0.95 / 0.84 | 1.00 / 1.00 / 1.00 / 0.78 / 0.67 / 0.11 | 0.75 |
+| winnowing only | 0.684–0.900 | 1.00 / 1.00 / 0.90 / 0.74 / 0.64 | 1.00 / 1.00 / 0.62 / 0.33 / 0.11 / 0.11 | 0.51 |
+| UniXcoder only | 0.574–0.779 | 0.94 / 0.93 / 0.78 / 0.68 / 0.56 | 1.00 / 0.62 / 0.62 / 0.22 / 0.22 / 0.22 | 0.47 |
 
-### Exp 3 — false positives on independent same-problem solutions (test, at the deployed threshold)
-| system | hard-negative FPR (all) | POJ-104 (647 pairs) | IR-Plag (27 pairs) |
+Fusion is the most robust to composed obfuscation; on real IR-Plag levels (8–9 pairs each) the score
+average recalls more at the same 1% FPR, and Level 6 (algorithmic rewrites) remains mostly undetected
+by every system. Figures: `figures/robustness_transforms.svg`, `robustness_composition.svg`,
+`robustness_irplag_levels.svg`.
+
+### Exp 3 — false positives on independent same-problem solutions (test, at each system's threshold)
+| system | hard-negative FPR (all, 674) | POJ-104 (647) | IR-Plag (27) |
 |---|---|---|---|
-| **hybrid fusion** | **1.9%** (13) | **0.9%** (6) | 25.9% (7) |
-| fusion without semantic | 2.7% | 2.3% | 11.1% |
-| score average | 5.9% | 3.4% | 66.7% |
-| winnowing only | 7.7% | 6.2% | 44.4% |
-| GST only | 12.6% | 9.9% | 77.8% |
-| AST only | 13.2% | 10.2% | 85.2% |
-| UniXcoder only | 7.3% | 5.6% | 48.1% |
+| **hybrid fusion (ours)** | **1.9% (13)** | **0.8% (5)** | 29.6% (8) |
+| fusion trained without semantic | 3.3% (22) | 2.2% (14) | 29.6% (8) |
+| score average (4 signals) | 5.9% (40) | 3.4% (22) | 66.7% (18) |
+| winnowing only | 7.7% (52) | 6.2% (40) | 44.4% (12) |
+| GST only | 12.6% (85) | 9.9% (64) | 77.8% (21) |
+| AST subtree Dice only | 13.2% (89) | 10.2% (66) | 85.2% (23) |
+| control-flow skeleton only | 18.2% (123) | 18.1% (117) | 22.2% (6) |
+| fine-tuned UniXcoder only | 7.3% (49) | 5.6% (36) | 48.1% (13) |
 
 No different-problem pair is flagged by the fusion model.
 
 ### Exp 4 — ablation (each variant retrained with the same procedure; test)
-| variant | F1 | recall @ 1% FPR | ROC-AUC vs hard negatives |
-|---|---|---|---|
-| full model | 0.971 | 0.963 | 0.998 |
-| − lexical | 0.970 | 0.963 | 0.998 |
-| − structural | 0.969 | 0.979 | 0.998 |
-| − semantic | **0.953** | **0.915** | 0.995 |
-| − size | 0.968 | 0.938 | 0.998 |
-| − language | 0.971 | 0.961 | 0.998 |
-| pre-trained encoder (no contrastive fine-tuning) | 0.960 | 0.936 | 0.996 |
-| only lexical (+ size, language) | 0.939 | 0.886 | 0.988 |
-| only structural (+ size, language) | 0.957 | 0.924 | 0.995 |
-| only semantic (+ size, language) | 0.923 | 0.858 | 0.991 |
+| variant | features | F1 | F0.5 | recall @ 1% FPR | ROC-AUC vs hard negatives | ECE |
+|---|---|---|---|---|---|---|
+| full model | 17 | 0.971 | 0.977 | 0.961 | 0.998 | 0.008 |
+| − lexical | 13 | 0.976 | 0.979 | 0.972 | 0.998 | 0.006 |
+| − structural | 12 | 0.970 | 0.978 | 0.972 | 0.997 | 0.009 |
+| − semantic | 13 | **0.964** | **0.966** | **0.935** | 0.996 | 0.010 |
+| − size | 13 | 0.966 | 0.971 | 0.942 | 0.998 | 0.010 |
+| + language one-hots | 21 | 0.961 | 0.978 | 0.963 | 0.998 | 0.008 |
+| pre-trained encoder (no contrastive fine-tuning) | 17 | 0.966 | 0.967 | 0.941 | 0.996 | 0.012 |
+| only lexical (+ size) | 8 | 0.938 | 0.961 | 0.893 | 0.988 | 0.017 |
+| only structural (+ size) | 9 | 0.963 | 0.962 | 0.936 | 0.995 | 0.012 |
+| only semantic (+ size) | 8 | 0.941 | 0.956 | 0.837 | 0.991 | 0.012 |
 
-The semantic group is the one the model cannot do without, and contrastive fine-tuning is worth about
-1 F1 point and 2.7 points of recall at 1% FPR. Lexical and structural signals substitute for each other
-(removing either alone barely matters; keeping only one costs 1.4–3.2 F1 points). "Disable template
-removal" was not run: the benchmark datasets have no instructor templates (template removal is covered by
-unit tests, Stage 01).
+The semantic group is the one the model can least do without (−0.7 F1 points, −2.6 points of recall at
+1% FPR), and contrastive fine-tuning accounts for most of that (pre-trained encoder: −0.5 F1, −2.0 recall
+@ 1% FPR). Lexical and structural signals substitute for each other: removing either alone is within
+noise (removing lexical even scores slightly higher), keeping only one costs 0.8–3.3 F1 points. Adding the
+language one-hots does not help (see Stage 06 for why they were removed). "Disable template removal" was
+not run: the benchmark datasets have no instructor templates (template removal is covered by unit
+tests, Stage 01).
 
 ### Exp 5 — scalability (`exp5_runtime.csv`; real Python files 2–20 KB, 20% planted disguised copies)
 | submissions | candidates | reduction | candidate recall | total, no semantic | total, semantic (M2 GPU) | total, semantic (CPU, 4 threads) |
@@ -149,15 +160,22 @@ unit tests, Stage 01).
 | 300 | 2,000 (cap) | 95.5% | – | – | 59.8 s | 161.8 s |
 | 400 | 2,000 (cap) | 97.5% | 0.99 | 10.0 s | – | – |
 
+(Measured before the final fusion retraining; fusion inference is < 1 s and does not change these.)
 300 submissions with the semantic stage on 4 CPU threads: 2.7 minutes (Stage 05/08 acceptance met).
-Stage-1 candidate recall is 0.95–1.00 (target ≥ 99% met at 50, 100 and 400; at 200 one partial copy of
-20 was pruned). The candidate cap (`candidate_top_k = 2000`) binds from ~300 submissions; raise it for
-large cohorts. The "other flagged pairs" in the CSV are mostly genuine duplicates in the source pool
-(vendored copies of the same library inside different packages), not detector errors.
+Stage-1 candidate recall is 0.95–1.00 (target ≥ 99% met at 50, 100 and 400; at 200, 2 of 40 planted
+copies were pruned). The candidate cap (`candidate_top_k = 2000`) binds from ~300 submissions;
+raise it for large cohorts. The "other flagged pairs" in the CSV are mostly genuine duplicates in the
+source pool (vendored copies of the same library inside different packages), not detector errors.
 
 ### Calibration
-Test ECE 0.008 (validation 0.005); reliability diagram `figures/reliability.svg`. 645 of 2,022 test pairs
+Test ECE 0.008 (validation 0.005); reliability diagram `figures/reliability.svg`. 641 of 2,022 test pairs
 fall in the top bin (mean predicted 0.996, observed 0.988).
+
+### Demo (dashboard screenshots, `docs/screenshots/`)
+23 C submissions to one POJ-104 test problem, with one solution planted as 3 disguised copies (T1+T2,
+T2+T6+T8, T2+T3+T10): the 4-student group is recovered (all 6 pairs flagged, 0.91–>0.999), and one
+pair of genuinely independent solutions is flagged at 0.955 — the same standard algorithm for a tightly
+specified task — which an instructor dismisses (`pair_dismissed.jpg`). 6.6 s with the semantic stage.
 
 ## Not done (need the authors)
 * **JPlag and Dolos baselines**: need downloading the JPlag jar / installing Dolos; the GST-only and

@@ -20,7 +20,11 @@ class Calibrator:
         if self.method == "isotonic":
             self.model = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(scores, labels)
         elif self.method == "platt":
-            self.model = LogisticRegression(C=1e6).fit(_logit(scores), labels)
+            try:  # scikit-learn >= 1.10 names the (inverse) regularisation strength `alpha`
+                lr = LogisticRegression(alpha=1e-6)
+            except TypeError:
+                lr = LogisticRegression(C=1e6)
+            self.model = lr.fit(_logit(scores), labels)
         else:
             raise ValueError(self.method)
         return self

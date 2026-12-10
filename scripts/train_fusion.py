@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from codeplag.fusion.features import FEATURES, SEMANTIC
+from codeplag.fusion.features import FEATURES, LANGS, SEMANTIC
 from codeplag.fusion.train import baseline_average, classification_metrics, train_fusion
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,12 +42,17 @@ def main() -> int:
     ap.add_argument("--features", type=Path, default=ROOT / "data" / "processed" / "features.jsonl")
     ap.add_argument("--out", type=Path, default=ROOT / "models" / "fusion")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--with-language", action="store_true", help="also use the language one-hot features")
     args = ap.parse_args()
     rows = [json.loads(l) for l in args.features.read_text().splitlines() if l.strip()]
     split = {s: [r for r in rows if r["split"] == s] for s in ("train", "val", "test")}
     labels = {s: np.array([r["label"] for r in v]) for s, v in split.items()}
     has_sem = any("sem_sim" in r for r in rows)
     features = FEATURES if has_sem else tuple(f for f in FEATURES if f not in (*SEMANTIC, "cohort_sem_mean"))
+    if not args.with_language:
+        # Language one-hots are a dataset shortcut here (all Java comes from IR-Plag, whose independent
+        # solutions are unusually similar), not evidence about a pair; the ablation shows no loss without them.
+        features = tuple(f for f in features if f not in LANGS)
     print({s: len(v) for s, v in split.items()}, "semantic" if has_sem else "no semantic", flush=True)
     bundle, report = train_fusion(split["train"], labels["train"], split["val"], labels["val"], features,
                                   seed=args.seed, semantic_dropout=0.2 if has_sem else 0.0,

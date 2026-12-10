@@ -8,13 +8,13 @@
 <line x1="60" x2="740" y1="86.0" y2="86.0" stroke="#e2e8f0"/><text x="54" y="90.0" text-anchor="end">0.90</text>
 <line x1="60" x2="740" y1="40.0" y2="40.0" stroke="#e2e8f0"/><text x="54" y="44.0" text-anchor="end">1.00</text>
 <text transform="translate(16,155.0) rotate(-90)" text-anchor="middle">recall</text>
-<rect x="66.8" y="46.9" width="12.6" height="223.1" fill="#2563eb"><title>hybrid fusion T1: 0.985</title></rect>
+<rect x="66.8" y="45.2" width="12.6" height="224.8" fill="#2563eb"><title>hybrid fusion T1: 0.989</title></rect>
 <rect x="80.4" y="53.9" width="12.6" height="216.1" fill="#f97316"><title>fusion w/o semantic T1: 0.970</title></rect>
 <rect x="94.0" y="71.2" width="12.6" height="198.8" fill="#16a34a"><title>score average T1: 0.932</title></rect>
 <rect x="107.6" y="125.1" width="12.6" height="144.9" fill="#9333ea"><title>winnowing only T1: 0.815</title></rect>
 <text x="94.0" y="286" text-anchor="middle">T1</text>
-<rect x="134.8" y="49.7" width="12.6" height="220.3" fill="#2563eb"><title>hybrid fusion T2: 0.979</title></rect>
-<rect x="148.4" y="53.0" width="12.6" height="217.0" fill="#f97316"><title>fusion w/o semantic T2: 0.972</title></rect>
+<rect x="134.8" y="48.1" width="12.6" height="221.9" fill="#2563eb"><title>hybrid fusion T2: 0.982</title></rect>
+<rect x="148.4" y="54.6" width="12.6" height="215.4" fill="#f97316"><title>fusion w/o semantic T2: 0.968</title></rect>
 <rect x="162.0" y="69.2" width="12.6" height="200.8" fill="#16a34a"><title>score average T2: 0.937</title></rect>
 <rect x="175.6" y="114.5" width="12.6" height="155.5" fill="#9333ea"><title>winnowing only T2: 0.838</title></rect>
 <text x="162.0" y="286" text-anchor="middle">T2</text>
@@ -28,13 +28,13 @@
 <rect x="298.0" y="51.2" width="12.6" height="218.8" fill="#16a34a"><title>score average T4: 0.976</title></rect>
 <rect x="311.6" y="141.0" width="12.6" height="129.0" fill="#9333ea"><title>winnowing only T4: 0.780</title></rect>
 <text x="298.0" y="286" text-anchor="middle">T4</text>
-<rect x="338.8" y="70.7" width="12.6" height="199.3" fill="#2563eb"><title>hybrid fusion T5: 0.933</title></rect>
-<rect x="352.4" y="111.6" width="12.6" height="158.4" fill="#f97316"><title>fusion w/o semantic T5: 0.844</title></rect>
+<rect x="338.8" y="50.2" width="12.6" height="219.8" fill="#2563eb"><title>hybrid fusion T5: 0.978</title></rect>
+<rect x="352.4" y="80.9" width="12.6" height="189.1" fill="#f97316"><title>fusion w/o semantic T5: 0.911</title></rect>
 <rect x="366.0" y="80.9" width="12.6" height="189.1" fill="#16a34a"><title>score average T5: 0.911</title></rect>
 <rect x="379.6" y="111.6" width="12.6" height="158.4" fill="#9333ea"><title>winnowing only T5: 0.844</title></rect>
 <text x="366.0" y="286" text-anchor="middle">T5</text>
-<rect x="406.8" y="49.6" width="12.6" height="220.4" fill="#2563eb"><title>hybrid fusion T6: 0.979</title></rect>
-<rect x="420.4" y="60.8" width="12.6" height="209.2" fill="#f97316"><title>fusion w/o semantic T6: 0.955</title></rect>
+<rect x="406.8" y="48.0" width="12.6" height="222.0" fill="#2563eb"><title>hybrid fusion T6: 0.983</title></rect>
+<rect x="420.4" y="62.4" width="12.6" height="207.6" fill="#f97316"><title>fusion w/o semantic T6: 0.951</title></rect>
 <rect x="434.0" y="80.1" width="12.6" height="189.9" fill="#16a34a"><title>score average T6: 0.913</title></rect>
 <rect x="447.6" y="142.6" width="12.6" height="127.4" fill="#9333ea"><title>winnowing only T6: 0.777</title></rect>
 <text x="434.0" y="286" text-anchor="middle">T6</text>
@@ -49,12 +49,12 @@
 <rect x="583.6" y="146.4" width="12.6" height="123.6" fill="#9333ea"><title>winnowing only T8: 0.769</title></rect>
 <text x="570.0" y="286" text-anchor="middle">T8</text>
 <rect x="610.8" y="54.0" width="12.6" height="216.0" fill="#2563eb"><title>hybrid fusion T9: 0.970</title></rect>
-<rect x="624.4" y="71.6" width="12.6" height="198.4" fill="#f97316"><title>fusion w/o semantic T9: 0.931</title></rect>
+<rect x="624.4" y="75.1" width="12.6" height="194.9" fill="#f97316"><title>fusion w/o semantic T9: 0.924</title></rect>
 <rect x="638.0" y="82.1" width="12.6" height="187.9" fill="#16a34a"><title>score average T9: 0.908</title></rect>
 <rect x="651.6" y="148.8" width="12.6" height="121.2" fill="#9333ea"><title>winnowing only T9: 0.763</title></rect>
 <text x="638.0" y="286" text-anchor="middle">T9</text>
 <rect x="678.8" y="48.4" width="12.6" height="221.6" fill="#2563eb"><title>hybrid fusion T10: 0.982</title></rect>
-<rect x="692.4" y="63.4" width="12.6" height="206.6" fill="#f97316"><title>fusion w/o semantic T10: 0.949</title></rect>
+<rect x="692.4" y="66.8" width="12.6" height="203.2" fill="#f97316"><title>fusion w/o semantic T10: 0.942</title></rect>
 <rect x="706.0" y="83.5" width="12.6" height="186.5" fill="#16a34a"><title>score average T10: 0.905</title></rect>
 <rect x="719.6" y="185.5" width="12.6" height="84.5" fill="#9333ea"><title>winnowing only T10: 0.684</title></rect>
 <text x="706.0" y="286" text-anchor="middle">T10</text>

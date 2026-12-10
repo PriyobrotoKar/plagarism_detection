@@ -19,17 +19,17 @@
 <rect x="291.2" y="40.0" width="26.2" height="230.0" fill="#9333ea"><title>winnowing only 2: 1.000</title></rect>
 <text x="264.0" y="286" text-anchor="middle">2</text>
 <rect x="345.6" y="40.0" width="26.2" height="230.0" fill="#2563eb"><title>hybrid fusion 3: 1.000</title></rect>
-<rect x="372.8" y="50.4" width="26.2" height="219.6" fill="#f97316"><title>fusion w/o semantic 3: 0.977</title></rect>
+<rect x="372.8" y="53.9" width="26.2" height="216.1" fill="#f97316"><title>fusion w/o semantic 3: 0.970</title></rect>
 <rect x="400.0" y="50.4" width="26.2" height="219.6" fill="#16a34a"><title>score average 3: 0.977</title></rect>
 <rect x="427.2" y="85.3" width="26.2" height="184.7" fill="#9333ea"><title>winnowing only 3: 0.901</title></rect>
 <text x="400.0" y="286" text-anchor="middle">3</text>
 <rect x="481.6" y="40.0" width="26.2" height="230.0" fill="#2563eb"><title>hybrid fusion 4: 1.000</title></rect>
-<rect x="508.8" y="51.2" width="26.2" height="218.8" fill="#f97316"><title>fusion w/o semantic 4: 0.976</title></rect>
+<rect x="508.8" y="54.9" width="26.2" height="215.1" fill="#f97316"><title>fusion w/o semantic 4: 0.968</title></rect>
 <rect x="536.0" y="62.4" width="26.2" height="207.6" fill="#16a34a"><title>score average 4: 0.951</title></rect>
 <rect x="563.2" y="159.7" width="26.2" height="110.3" fill="#9333ea"><title>winnowing only 4: 0.740</title></rect>
 <text x="536.0" y="286" text-anchor="middle">4</text>
-<rect x="617.6" y="63.9" width="26.2" height="206.1" fill="#2563eb"><title>hybrid fusion 5: 0.948</title></rect>
-<rect x="644.8" y="80.9" width="26.2" height="189.1" fill="#f97316"><title>fusion w/o semantic 5: 0.911</title></rect>
+<rect x="617.6" y="60.4" width="26.2" height="209.6" fill="#2563eb"><title>hybrid fusion 5: 0.956</title></rect>
+<rect x="644.8" y="77.5" width="26.2" height="192.5" fill="#f97316"><title>fusion w/o semantic 5: 0.918</title></rect>
 <rect x="672.0" y="111.6" width="26.2" height="158.4" fill="#16a34a"><title>score average 5: 0.844</title></rect>
 <rect x="699.2" y="203.6" width="26.2" height="66.4" fill="#9333ea"><title>winnowing only 5: 0.644</title></rect>
 <text x="672.0" y="286" text-anchor="middle">5</text>
