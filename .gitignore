@@ -17,3 +17,10 @@ experiments/results/*
 mlruns/
 wandb/
 .DS_Store
+
+# dashboard
+frontend/node_modules/
+frontend/dist/
+# API storage (uploads, results, sqlite)
+storage/
+backend/storage/

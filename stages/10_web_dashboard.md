@@ -8,16 +8,38 @@ Stage 09. Stack: React + TypeScript (Vite), Monaco editor for side-by-side code,
 (e.g. Cytoscape.js / react-force-graph), a chart library for histograms/SHAP bars.
 
 ## Tasks
-- [ ] **New analysis** screen: ZIP upload (flat or folder-per-student), language select, optional template, archive toggle.
-- [ ] **Overview**: probability histogram, #flagged pairs/clusters, sortable ranked pair table.
-- [ ] **Cluster view**: interactive graph, edge thickness = probability, groups highlighted.
-- [ ] **Pair report**: Monaco side-by-side diff with matching colour highlights, per-signal scores &
+- [x] **New analysis** screen: ZIP upload (flat or folder-per-student), language select, optional template, archive toggle.
+- [x] **Overview**: probability histogram, #flagged pairs/clusters, sortable ranked pair table.
+- [x] **Cluster view**: interactive graph, edge thickness = probability, groups highlighted.
+- [x] **Pair report**: Monaco side-by-side diff with matching colour highlights, per-signal scores &
   percentiles, SHAP bars, function-pair list, **Confirm / Dismiss** buttons.
-- [ ] Persistent disclaimer: results are evidence, not verdicts.
-- [ ] Deletion of analyses.
+- [x] Persistent disclaimer: results are evidence, not verdicts.
+- [x] Deletion of analyses.
 
 ## Files produced
 `frontend/src/**`
 
 ## Acceptance criteria
 - Full flow usable in browser against the local backend; screenshots captured for the final report.
+
+## Implementation notes
+* React 19 + TypeScript + Vite (`frontend/`), React Router. `npm run dev` proxies `/api` to the API on
+  :8000; in Docker, nginx serves the build and proxies `/api` (`frontend/nginx.conf`).
+* Pages: **Analyses** (new-analysis form with ZIP, optional template, language, name, semantic toggle,
+  course/assignment picker and archive toggle; list with status and delete), **Overview** (polls
+  progress; summary cards; probability histogram with the threshold; collusion graph; ranked, sortable
+  pair table with decisions; link to the static HTML report), **Pair** (calibrated probability, per-signal
+  scores with cohort percentiles, SHAP bars, Confirm/Dismiss with note and history, matching-region
+  legend that scrolls both panes, Monaco side-by-side code with one colour per region).
+* Graph: `d3-force` layout drawn as SVG (lighter than Cytoscape for groups of tens of nodes); edge
+  width = probability, node colour = Louvain group; clicking an edge opens the pair. Histogram and SHAP
+  bars are plain SVG/CSS (no chart library).
+* Monaco is bundled locally (no CDN) so the dashboard works on an isolated network.
+* The disclaimer banner is on every page; with the heuristic fallback the UI says "similarity score"
+  instead of "probability".
+
+## Results
+* Built (`npm run build`, type-checked) and exercised in a browser against the local API: upload →
+  progress → overview (23 submissions, 6 flagged pairs, the planted group of 4 shown as one cluster) →
+  pair page with highlighted regions → Confirm recorded and shown; course/assignment creation.
+* Screenshots for the report: still to capture at the final resolution (see the morning summary).

@@ -1,0 +1,40 @@
+:root { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2937; background: #f8fafc; }
+body { margin: 0; }
+header { background: #0f172a; color: #f8fafc; padding: 10px 24px; display: flex; align-items: center; gap: 14px; }
+header .brand { color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
+header .sub { color: #94a3b8; font-size: 12px; flex: 1; }
+.token { display: flex; gap: 6px; align-items: center; } .token input { width: 180px; }
+.warn { color: #b45309; } .error { color: #b91c1c; } .muted { color: #64748b; } .small { font-size: 12px; }
+.disclaimer { background: #fff7ed; border-bottom: 1px solid #fdba74; color: #7c2d12; padding: 8px 24px; font-size: 13px; }
+main { padding: 16px 24px; max-width: 1600px; margin: auto; }
+h1 { font-size: 20px; margin: 4px 0; } h2 { font-size: 15px; margin: 0 0 10px; } h3 { font-size: 13px; margin: 6px 0; }
+.title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+.cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; min-width: 130px; display: flex; flex-direction: column; }
+.card b { font-size: 20px; } .card span { font-size: 12px; color: #64748b; } .card.hot { border-color: #dc2626; }
+table { width: 100%; border-collapse: collapse; } th, td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 13px; }
+th { background: #f1f5f9; } td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+th.sortable { cursor: pointer; } th.active { text-decoration: underline; }
+tbody tr:hover { background: #f8fafc; cursor: pointer; } tr.flag td:first-child { border-left: 3px solid #dc2626; }
+a { color: #1d4ed8; text-decoration: none; } a:hover { text-decoration: underline; }
+button { background: #1d4ed8; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; font: inherit; }
+button:disabled { opacity: .6; } button.link { background: none; color: #1d4ed8; padding: 0; } button.danger { color: #b91c1c; }
+button.confirm { background: #b91c1c; } button.dismiss { background: #475569; }
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+textarea { width: 100%; box-sizing: border-box; }
+.form label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 13px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } label.check { flex-direction: row; align-items: center; gap: 6px; }
+.status { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #e2e8f0; }
+.status.done { background: #dcfce7; } .status.failed, .status.confirmed { background: #fee2e2; color: #991b1b; }
+.status.running, .status.queued { background: #dbeafe; } .status.dismissed { background: #e2e8f0; }
+.hist { width: 100%; } .hist .bar { fill: #94a3b8; } .hist .bar.hot { fill: #dc2626; } .hist .threshold { stroke: #0f172a; stroke-dasharray: 4 3; }
+.graph { width: 100%; background: #f8fafc; border-radius: 6px; } .graph .edge { stroke: #64748b; stroke-opacity: .7; cursor: pointer; }
+.graph .edge:hover { stroke: #dc2626; } svg text.small { font-size: 10px; fill: #334155; }
+.shap { height: 10px; border-radius: 3px; } .shap.pos { background: #dc2626; } .shap.neg { background: #16a34a; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; } .legend button { color: #1f2937; font-size: 12px; padding: 3px 8px; }
+.grid2.code > div { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; }
+.region-0 { background: #fde68a; } .region-1 { background: #bfdbfe; } .region-2 { background: #bbf7d0; } .region-3 { background: #fbcfe8; }
+.region-4 { background: #ddd6fe; } .region-5 { background: #fed7aa; } .region-6 { background: #a5f3fc; } .region-7 { background: #e9d5ff; }
+.region-8 { background: #d9f99d; } .region-9 { background: #fecaca; }
