@@ -22,6 +22,11 @@ python scripts/train_fusion.py --features data/processed/features_nosem.jsonl --
 # 4. experiments (Stage 11) -> experiments/results/*.csv
 python scripts/build_features.py --encoder microsoft/unixcoder-base \
     --out data/processed/features_pretrained.jsonl                      # fine-tuning ablation
+# published-tool baselines (optional; Java 21+, Node 18+; ~80 MB jar, ~470 MB node_modules, ~10 min)
+gh release download v6.3.0 -R jplag/JPlag -p 'jplag-6.3.0-jar-with-dependencies.jar' -D ~/baselines
+(cd ~/baselines && npm install @dodona/dolos@2.10.0)
+python scripts/eval_external_baselines.py --jplag ~/baselines/jplag-6.3.0-jar-with-dependencies.jar \
+    --dolos ~/baselines/node_modules/.bin/dolos                         # external_scores.jsonl
 python scripts/run_experiments.py
 python scripts/bench_runtime.py --sizes 50 100 200 400
 python scripts/bench_runtime.py --sizes 50 100 --semantic

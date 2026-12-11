@@ -1,65 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <rect width="100%" height="100%" fill="white"/>
 <text x="380.0" y="22" text-anchor="middle" font-size="15" font-weight="bold">Recall at 1% FPR per obfuscation transform</text>
-<line x1="60" x2="740" y1="270.0" y2="270.0" stroke="#e2e8f0"/><text x="54" y="274.0" text-anchor="end">0.50</text>
-<line x1="60" x2="740" y1="224.0" y2="224.0" stroke="#e2e8f0"/><text x="54" y="228.0" text-anchor="end">0.60</text>
-<line x1="60" x2="740" y1="178.0" y2="178.0" stroke="#e2e8f0"/><text x="54" y="182.0" text-anchor="end">0.70</text>
-<line x1="60" x2="740" y1="132.0" y2="132.0" stroke="#e2e8f0"/><text x="54" y="136.0" text-anchor="end">0.80</text>
-<line x1="60" x2="740" y1="86.0" y2="86.0" stroke="#e2e8f0"/><text x="54" y="90.0" text-anchor="end">0.90</text>
+<line x1="60" x2="740" y1="270.0" y2="270.0" stroke="#e2e8f0"/><text x="54" y="274.0" text-anchor="end">0.00</text>
+<line x1="60" x2="740" y1="224.0" y2="224.0" stroke="#e2e8f0"/><text x="54" y="228.0" text-anchor="end">0.20</text>
+<line x1="60" x2="740" y1="178.0" y2="178.0" stroke="#e2e8f0"/><text x="54" y="182.0" text-anchor="end">0.40</text>
+<line x1="60" x2="740" y1="132.0" y2="132.0" stroke="#e2e8f0"/><text x="54" y="136.0" text-anchor="end">0.60</text>
+<line x1="60" x2="740" y1="86.0" y2="86.0" stroke="#e2e8f0"/><text x="54" y="90.0" text-anchor="end">0.80</text>
 <line x1="60" x2="740" y1="40.0" y2="40.0" stroke="#e2e8f0"/><text x="54" y="44.0" text-anchor="end">1.00</text>
 <text transform="translate(16,155.0) rotate(-90)" text-anchor="middle">recall</text>
-<rect x="66.8" y="45.2" width="12.6" height="224.8" fill="#2563eb"><title>hybrid fusion T1: 0.989</title></rect>
-<rect x="80.4" y="53.9" width="12.6" height="216.1" fill="#f97316"><title>fusion w/o semantic T1: 0.970</title></rect>
-<rect x="94.0" y="71.2" width="12.6" height="198.8" fill="#16a34a"><title>score average T1: 0.932</title></rect>
-<rect x="107.6" y="125.1" width="12.6" height="144.9" fill="#9333ea"><title>winnowing only T1: 0.815</title></rect>
+<rect x="66.8" y="42.6" width="9.9" height="227.4" fill="#2563eb"><title>hybrid fusion T1: 0.989</title></rect>
+<rect x="77.7" y="55.6" width="9.9" height="214.4" fill="#f97316"><title>score average T1: 0.932</title></rect>
+<rect x="88.6" y="82.5" width="9.9" height="187.5" fill="#16a34a"><title>winnowing only T1: 0.815</title></rect>
+<rect x="99.4" y="145.0" width="9.9" height="125.0" fill="#9333ea"><title>JPlag 6.3 T1: 0.543</title></rect>
+<rect x="110.3" y="99.9" width="9.9" height="170.1" fill="#64748b"><title>Dolos 2.10 T1: 0.740</title></rect>
 <text x="94.0" y="286" text-anchor="middle">T1</text>
-<rect x="134.8" y="48.1" width="12.6" height="221.9" fill="#2563eb"><title>hybrid fusion T2: 0.982</title></rect>
-<rect x="148.4" y="54.6" width="12.6" height="215.4" fill="#f97316"><title>fusion w/o semantic T2: 0.968</title></rect>
-<rect x="162.0" y="69.2" width="12.6" height="200.8" fill="#16a34a"><title>score average T2: 0.937</title></rect>
-<rect x="175.6" y="114.5" width="12.6" height="155.5" fill="#9333ea"><title>winnowing only T2: 0.838</title></rect>
+<rect x="134.8" y="44.0" width="9.9" height="226.0" fill="#2563eb"><title>hybrid fusion T2: 0.982</title></rect>
+<rect x="145.7" y="54.6" width="9.9" height="215.4" fill="#f97316"><title>score average T2: 0.937</title></rect>
+<rect x="156.6" y="77.3" width="9.9" height="192.7" fill="#16a34a"><title>winnowing only T2: 0.838</title></rect>
+<rect x="167.4" y="141.2" width="9.9" height="128.8" fill="#9333ea"><title>JPlag 6.3 T2: 0.560</title></rect>
+<rect x="178.3" y="91.8" width="9.9" height="178.2" fill="#64748b"><title>Dolos 2.10 T2: 0.775</title></rect>
 <text x="162.0" y="286" text-anchor="middle">T2</text>
-<rect x="202.8" y="43.2" width="12.6" height="226.8" fill="#2563eb"><title>hybrid fusion T3: 0.993</title></rect>
-<rect x="216.4" y="51.3" width="12.6" height="218.7" fill="#f97316"><title>fusion w/o semantic T3: 0.975</title></rect>
-<rect x="230.0" y="61.1" width="12.6" height="208.9" fill="#16a34a"><title>score average T3: 0.954</title></rect>
-<rect x="243.6" y="122.6" width="12.6" height="147.4" fill="#9333ea"><title>winnowing only T3: 0.820</title></rect>
+<rect x="202.8" y="41.6" width="9.9" height="228.4" fill="#2563eb"><title>hybrid fusion T3: 0.993</title></rect>
+<rect x="213.7" y="50.5" width="9.9" height="219.5" fill="#f97316"><title>score average T3: 0.954</title></rect>
+<rect x="224.6" y="81.3" width="9.9" height="188.7" fill="#16a34a"><title>winnowing only T3: 0.820</title></rect>
+<rect x="235.4" y="147.7" width="9.9" height="122.3" fill="#9333ea"><title>JPlag 6.3 T3: 0.532</title></rect>
+<rect x="246.3" y="99.9" width="9.9" height="170.1" fill="#64748b"><title>Dolos 2.10 T3: 0.739</title></rect>
 <text x="230.0" y="286" text-anchor="middle">T3</text>
-<rect x="270.8" y="51.2" width="12.6" height="218.8" fill="#2563eb"><title>hybrid fusion T4: 0.976</title></rect>
-<rect x="284.4" y="51.2" width="12.6" height="218.8" fill="#f97316"><title>fusion w/o semantic T4: 0.976</title></rect>
-<rect x="298.0" y="51.2" width="12.6" height="218.8" fill="#16a34a"><title>score average T4: 0.976</title></rect>
-<rect x="311.6" y="141.0" width="12.6" height="129.0" fill="#9333ea"><title>winnowing only T4: 0.780</title></rect>
+<rect x="270.8" y="45.6" width="9.9" height="224.4" fill="#2563eb"><title>hybrid fusion T4: 0.976</title></rect>
+<rect x="281.7" y="45.6" width="9.9" height="224.4" fill="#f97316"><title>score average T4: 0.976</title></rect>
+<rect x="292.6" y="90.5" width="9.9" height="179.5" fill="#16a34a"><title>winnowing only T4: 0.780</title></rect>
+<rect x="303.4" y="146.6" width="9.9" height="123.4" fill="#9333ea"><title>JPlag 6.3 T4: 0.537</title></rect>
+<rect x="314.3" y="96.1" width="9.9" height="173.9" fill="#64748b"><title>Dolos 2.10 T4: 0.756</title></rect>
 <text x="298.0" y="286" text-anchor="middle">T4</text>
-<rect x="338.8" y="50.2" width="12.6" height="219.8" fill="#2563eb"><title>hybrid fusion T5: 0.978</title></rect>
-<rect x="352.4" y="80.9" width="12.6" height="189.1" fill="#f97316"><title>fusion w/o semantic T5: 0.911</title></rect>
-<rect x="366.0" y="80.9" width="12.6" height="189.1" fill="#16a34a"><title>score average T5: 0.911</title></rect>
-<rect x="379.6" y="111.6" width="12.6" height="158.4" fill="#9333ea"><title>winnowing only T5: 0.844</title></rect>
+<rect x="338.8" y="45.1" width="9.9" height="224.9" fill="#2563eb"><title>hybrid fusion T5: 0.978</title></rect>
+<rect x="349.7" y="60.4" width="9.9" height="209.6" fill="#f97316"><title>score average T5: 0.911</title></rect>
+<rect x="360.6" y="75.8" width="9.9" height="194.2" fill="#16a34a"><title>winnowing only T5: 0.844</title></rect>
+<rect x="371.4" y="152.4" width="9.9" height="117.6" fill="#9333ea"><title>JPlag 6.3 T5: 0.511</title></rect>
+<rect x="382.3" y="116.7" width="9.9" height="153.3" fill="#64748b"><title>Dolos 2.10 T5: 0.667</title></rect>
 <text x="366.0" y="286" text-anchor="middle">T5</text>
-<rect x="406.8" y="48.0" width="12.6" height="222.0" fill="#2563eb"><title>hybrid fusion T6: 0.983</title></rect>
-<rect x="420.4" y="62.4" width="12.6" height="207.6" fill="#f97316"><title>fusion w/o semantic T6: 0.951</title></rect>
-<rect x="434.0" y="80.1" width="12.6" height="189.9" fill="#16a34a"><title>score average T6: 0.913</title></rect>
-<rect x="447.6" y="142.6" width="12.6" height="127.4" fill="#9333ea"><title>winnowing only T6: 0.777</title></rect>
+<rect x="406.8" y="44.0" width="9.9" height="226.0" fill="#2563eb"><title>hybrid fusion T6: 0.983</title></rect>
+<rect x="417.7" y="60.0" width="9.9" height="210.0" fill="#f97316"><title>score average T6: 0.913</title></rect>
+<rect x="428.6" y="91.3" width="9.9" height="178.7" fill="#16a34a"><title>winnowing only T6: 0.777</title></rect>
+<rect x="439.4" y="181.0" width="9.9" height="89.0" fill="#9333ea"><title>JPlag 6.3 T6: 0.387</title></rect>
+<rect x="450.3" y="111.3" width="9.9" height="158.7" fill="#64748b"><title>Dolos 2.10 T6: 0.690</title></rect>
 <text x="434.0" y="286" text-anchor="middle">T6</text>
-<rect x="474.8" y="40.0" width="12.6" height="230.0" fill="#2563eb"><title>hybrid fusion T7: 1.000</title></rect>
-<rect x="488.4" y="63.0" width="12.6" height="207.0" fill="#f97316"><title>fusion w/o semantic T7: 0.950</title></rect>
-<rect x="502.0" y="74.5" width="12.6" height="195.5" fill="#16a34a"><title>score average T7: 0.925</title></rect>
-<rect x="515.6" y="86.0" width="12.6" height="184.0" fill="#9333ea"><title>winnowing only T7: 0.900</title></rect>
+<rect x="474.8" y="40.0" width="9.9" height="230.0" fill="#2563eb"><title>hybrid fusion T7: 1.000</title></rect>
+<rect x="485.7" y="57.2" width="9.9" height="212.8" fill="#f97316"><title>score average T7: 0.925</title></rect>
+<rect x="496.6" y="63.0" width="9.9" height="207.0" fill="#16a34a"><title>winnowing only T7: 0.900</title></rect>
+<rect x="507.4" y="126.2" width="9.9" height="143.8" fill="#9333ea"><title>JPlag 6.3 T7: 0.625</title></rect>
+<rect x="518.3" y="86.0" width="9.9" height="184.0" fill="#64748b"><title>Dolos 2.10 T7: 0.800</title></rect>
 <text x="502.0" y="286" text-anchor="middle">T7</text>
-<rect x="542.8" y="47.2" width="12.6" height="222.8" fill="#2563eb"><title>hybrid fusion T8: 0.984</title></rect>
-<rect x="556.4" y="61.7" width="12.6" height="208.3" fill="#f97316"><title>fusion w/o semantic T8: 0.953</title></rect>
-<rect x="570.0" y="72.5" width="12.6" height="197.5" fill="#16a34a"><title>score average T8: 0.929</title></rect>
-<rect x="583.6" y="146.4" width="12.6" height="123.6" fill="#9333ea"><title>winnowing only T8: 0.769</title></rect>
+<rect x="542.8" y="43.6" width="9.9" height="226.4" fill="#2563eb"><title>hybrid fusion T8: 0.984</title></rect>
+<rect x="553.7" y="56.2" width="9.9" height="213.8" fill="#f97316"><title>score average T8: 0.929</title></rect>
+<rect x="564.6" y="93.2" width="9.9" height="176.8" fill="#16a34a"><title>winnowing only T8: 0.769</title></rect>
+<rect x="575.4" y="206.0" width="9.9" height="64.0" fill="#9333ea"><title>JPlag 6.3 T8: 0.278</title></rect>
+<rect x="586.3" y="121.2" width="9.9" height="148.8" fill="#64748b"><title>Dolos 2.10 T8: 0.647</title></rect>
 <text x="570.0" y="286" text-anchor="middle">T8</text>
-<rect x="610.8" y="54.0" width="12.6" height="216.0" fill="#2563eb"><title>hybrid fusion T9: 0.970</title></rect>
-<rect x="624.4" y="75.1" width="12.6" height="194.9" fill="#f97316"><title>fusion w/o semantic T9: 0.924</title></rect>
-<rect x="638.0" y="82.1" width="12.6" height="187.9" fill="#16a34a"><title>score average T9: 0.908</title></rect>
-<rect x="651.6" y="148.8" width="12.6" height="121.2" fill="#9333ea"><title>winnowing only T9: 0.763</title></rect>
+<rect x="610.8" y="47.0" width="9.9" height="223.0" fill="#2563eb"><title>hybrid fusion T9: 0.970</title></rect>
+<rect x="621.7" y="61.1" width="9.9" height="208.9" fill="#f97316"><title>score average T9: 0.908</title></rect>
+<rect x="632.6" y="94.4" width="9.9" height="175.6" fill="#16a34a"><title>winnowing only T9: 0.763</title></rect>
+<rect x="643.4" y="175.2" width="9.9" height="94.8" fill="#9333ea"><title>JPlag 6.3 T9: 0.412</title></rect>
+<rect x="654.3" y="113.7" width="9.9" height="156.3" fill="#64748b"><title>Dolos 2.10 T9: 0.679</title></rect>
 <text x="638.0" y="286" text-anchor="middle">T9</text>
-<rect x="678.8" y="48.4" width="12.6" height="221.6" fill="#2563eb"><title>hybrid fusion T10: 0.982</title></rect>
-<rect x="692.4" y="66.8" width="12.6" height="203.2" fill="#f97316"><title>fusion w/o semantic T10: 0.942</title></rect>
-<rect x="706.0" y="83.5" width="12.6" height="186.5" fill="#16a34a"><title>score average T10: 0.905</title></rect>
-<rect x="719.6" y="185.5" width="12.6" height="84.5" fill="#9333ea"><title>winnowing only T10: 0.684</title></rect>
+<rect x="678.8" y="44.2" width="9.9" height="225.8" fill="#2563eb"><title>hybrid fusion T10: 0.982</title></rect>
+<rect x="689.7" y="61.7" width="9.9" height="208.3" fill="#f97316"><title>score average T10: 0.905</title></rect>
+<rect x="700.6" y="112.8" width="9.9" height="157.2" fill="#16a34a"><title>winnowing only T10: 0.684</title></rect>
+<rect x="711.4" y="142.9" width="9.9" height="127.1" fill="#9333ea"><title>JPlag 6.3 T10: 0.553</title></rect>
+<rect x="722.3" y="130.3" width="9.9" height="139.7" fill="#64748b"><title>Dolos 2.10 T10: 0.607</title></rect>
 <text x="706.0" y="286" text-anchor="middle">T10</text>
 <rect x="60.0" y="330" width="12" height="12" fill="#2563eb"/><text x="76.0" y="340">hybrid fusion</text>
-<rect x="230.0" y="330" width="12" height="12" fill="#f97316"/><text x="246.0" y="340">fusion w/o semantic</text>
-<rect x="400.0" y="330" width="12" height="12" fill="#16a34a"/><text x="416.0" y="340">score average</text>
-<rect x="570.0" y="330" width="12" height="12" fill="#9333ea"/><text x="586.0" y="340">winnowing only</text>
+<rect x="196.0" y="330" width="12" height="12" fill="#f97316"/><text x="212.0" y="340">score average</text>
+<rect x="332.0" y="330" width="12" height="12" fill="#16a34a"/><text x="348.0" y="340">winnowing only</text>
+<rect x="468.0" y="330" width="12" height="12" fill="#9333ea"/><text x="484.0" y="340">JPlag 6.3</text>
+<rect x="604.0" y="330" width="12" height="12" fill="#64748b"/><text x="620.0" y="340">Dolos 2.10</text>
 </svg>

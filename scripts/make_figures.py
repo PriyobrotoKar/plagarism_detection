@@ -86,19 +86,22 @@ def reliability(path: Path) -> None:
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     rob = read("exp2_robustness.csv")
-    systems = ["hybrid fusion (ours)", "fusion without semantic", "score average", "winnowing (lex_jaccard_idf)"]
-    labels = {"hybrid fusion (ours)": "hybrid fusion", "fusion without semantic": "fusion w/o semantic",
-              "score average": "score average", "winnowing (lex_jaccard_idf)": "winnowing only"}
+    labels = {"hybrid fusion (ours)": "hybrid fusion", "score average": "score average",
+              "winnowing (lex_jaccard_idf)": "winnowing only", "JPlag 6.3 (tool)": "JPlag 6.3", "Dolos 2.10 (tool)": "Dolos 2.10"}
+    present = {r["system"] for r in rob}
+    if not {"JPlag 6.3 (tool)", "Dolos 2.10 (tool)"} & present:  # published tools not run
+        labels = {"fusion without semantic": "fusion w/o semantic", **labels}
+    systems = [s for s in labels if s in present]
 
     def recall(gtype: str, groups: list[str]) -> dict[str, list[float]]:
         idx = {(r["system"], r["group"]): float(r["recall_at_1pct_fpr"]) for r in rob if r["group_type"] == gtype}
         return {labels[s]: [idx[(s, g)] for g in groups] for s in systems}
 
     ts = [f"T{i}" for i in range(1, 11)]
-    grouped_bars("Recall at 1% FPR per obfuscation transform", ts, recall("transform", ts), 0.5,
+    grouped_bars("Recall at 1% FPR per obfuscation transform", ts, recall("transform", ts), 0.0,
                  OUT / "robustness_transforms.svg", "recall")
     ns = ["1", "2", "3", "4", "5"]
-    grouped_bars("Recall at 1% FPR vs number of composed transforms", ns, recall("n_transforms", ns), 0.5,
+    grouped_bars("Recall at 1% FPR vs number of composed transforms", ns, recall("n_transforms", ns), 0.0,
                  OUT / "robustness_composition.svg", "recall")
     ls = [f"L{i}" for i in range(1, 7)]
     grouped_bars("IR-Plag: recall at 1% FPR per plagiarism level", ls, recall("irplag_level", ls), 0.0,

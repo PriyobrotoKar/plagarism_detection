@@ -13,7 +13,7 @@ All detection stages (01–08), datasets (03).
 - [x] Stage-1 candidate recall and reduction ratio.
 
 ### Baselines
-- [ ] JPlag (default and tuned min token match) — run the jar, parse results.
+- [x] JPlag (default and tuned min token match) — run the jar, parse results.
 - [x] Winnowing alone (our Stage 1) and Dolos.
 - [x] UniXcoder pre-trained only; fine-tuned only.
 - [x] Score averaging (mean of S_lex, S_gst, S_ast, S_sem with tuned threshold).
@@ -69,6 +69,22 @@ standard error of F1 is roughly 0.006.
 | AST subtree Dice only | 0.882 | 0.991 | 0.934 | 0.902 | 0.995 | 0.990 | 0.874 |
 | control-flow skeleton only | 0.821 | 0.875 | 0.847 | 0.831 | 0.934 | 0.916 | 0.616 |
 | fine-tuned UniXcoder only | 0.928 | 0.932 | 0.930 | 0.928 | 0.992 | 0.982 | 0.749 |
+| **JPlag 6.3** (tool, default settings) | 0.864 | 0.878 | 0.871 | 0.867 | 0.928 | 0.895 | 0.574 |
+| JPlag 6.3, minimum match 6 tokens (best on validation) | 0.839 | 0.933 | 0.883 | 0.856 | 0.974 | 0.956 | 0.636 |
+| **Dolos 2.10** (tool, default settings) | 0.895 | 0.973 | 0.932 | 0.910 | 0.991 | 0.982 | 0.755 |
+
+**Published tools** (`scripts/eval_external_baselines.py`, scores in `data/processed/external_scores.jsonl`):
+JPlag 6.3.0 and Dolos 2.10.0 run as an instructor would, once per assignment (one run per problem, plus
+batches for cross-problem pairs), with C and C++ through their C++ front-ends; Java-vs-C pairs (239, all
+negatives) cannot be compared by either tool and score 0. Thresholds are F1-tuned on validation like every
+single-signal baseline. Every same-language pair was parsed and reported by both tools. JPlag's C++
+front-end emits coarse statement-level tokens (30–60 for a POJ-104 program), so with its default minimum
+match of 12 tokens 77 of 674 test copies (74 of them obfuscated) score exactly 0; a minimum match of 6
+(chosen from 6/9/12 on validation) recovers most of the ranking (ROC-AUC 0.928 → 0.974) at the cost of
+more false positives (Exp 3). codeplag is ahead of both tools on every overall metric, and of both on
+POJ-104 (F1 0.991 vs 0.943 Dolos, 0.895 JPlag-tuned). On the single IR-Plag test case JPlag's default
+(F1 0.876) and Dolos (0.857) beat codeplag's 0.813 at their F1-tuned thresholds, as the score average does
+(see below), while codeplag has the higher ROC-AUC there (0.950 vs 0.906 / 0.904).
 
 The F1 ≥ 0.90 target is met overall. Per dataset: POJ-104 F1 0.991 (593 positives); **IR-Plag test
 case F1 0.813** (P 0.884, R 0.753; 81 positives, 27 hard negatives) — below target. On that single small
@@ -109,10 +125,18 @@ present BCB as evidence of that distinction, not as a benchmark the system shoul
 | score average | 0.905–0.976 | 1.00 / 1.00 / 0.98 / 0.95 / 0.84 | 1.00 / 1.00 / 1.00 / 0.78 / 0.67 / 0.11 | 0.75 |
 | winnowing only | 0.684–0.900 | 1.00 / 1.00 / 0.90 / 0.74 / 0.64 | 1.00 / 1.00 / 0.62 / 0.33 / 0.11 / 0.11 | 0.51 |
 | UniXcoder only | 0.574–0.779 | 0.94 / 0.93 / 0.78 / 0.68 / 0.56 | 1.00 / 0.62 / 0.62 / 0.22 / 0.22 / 0.22 | 0.47 |
+| JPlag 6.3 (default) | 0.278–0.625 | 0.89 / 0.73 / 0.56 / 0.46 / 0.29 | 1.00 / 1.00 / 0.75 / 0.44 / 0.11 / 0.11 | 0.55 |
+| JPlag 6.3 (min match 6) | 0.349–0.750 | 0.93 / 0.79 / 0.62 / 0.57 / 0.38 | 1.00 / 1.00 / 0.62 / 0.22 / 0.11 / 0.00 | 0.47 |
+| Dolos 2.10 | 0.607–0.800 | 1.00 / 0.95 / 0.80 / 0.63 / 0.56 | 1.00 / 1.00 / 0.62 / 0.22 / 0.00 / 0.00 | 0.45 |
 
 Fusion is the most robust to composed obfuscation; on real IR-Plag levels (8–9 pairs each) the score
 average recalls more at the same 1% FPR, and Level 6 (algorithmic rewrites) remains mostly undetected
-by every system. Figures: `figures/robustness_transforms.svg`, `robustness_composition.svg`,
+by every system.
+
+**Target "higher recall than JPlag on every Type-3/4 category at 1% FPR"**: met for every synthetic
+disguise (T1–T10: 0.97–1.00 vs JPlag's 0.28–0.75; five composed: 0.956 vs 0.29) and for IR-Plag Levels
+3, 5 and 6 (0.88 / 0.44 / 0.22 vs 0.75 / 0.11 / 0.11); **not met** at Level 2 (0.75 vs 1.00) and tied at
+Level 4 (0.44), with 8–9 pairs per level. Figures: `figures/robustness_transforms.svg`, `robustness_composition.svg`,
 `robustness_irplag_levels.svg`.
 
 ### Exp 3 — false positives on independent same-problem solutions (test, at each system's threshold)
@@ -126,8 +150,13 @@ by every system. Figures: `figures/robustness_transforms.svg`, `robustness_compo
 | AST subtree Dice only | 13.2% (89) | 10.2% (66) | 85.2% (23) |
 | control-flow skeleton only | 18.2% (123) | 18.1% (117) | 22.2% (6) |
 | fine-tuned UniXcoder only | 7.3% (49) | 5.6% (36) | 48.1% (13) |
+| JPlag 6.3 (default) | 12.9% (87) | 10.5% (68) | 70.4% (19) |
+| JPlag 6.3 (min match 6) | 16.8% (113) | 14.4% (93) | 74.1% (20) |
+| Dolos 2.10 | 11.3% (76) | 8.8% (57) | 70.4% (19) |
 
-No different-problem pair is flagged by the fusion model.
+No different-problem pair is flagged by the fusion model (JPlag default: 6, Dolos: 1). At their own
+validation-tuned thresholds the published tools flag 6–9 times as many independent same-problem
+solutions as codeplag (11.3–16.8% vs 1.9%), while also recalling fewer copies.
 
 ### Exp 4 — ablation (each variant retrained with the same procedure; test)
 | variant | features | F1 | F0.5 | recall @ 1% FPR | ROC-AUC vs hard negatives | ECE |
@@ -182,8 +211,5 @@ pair of genuinely independent solutions is flagged at 0.955 — the same standar
 specified task — which an instructor dismisses (`pair_dismissed.jpg`). 6.6 s with the semantic stage.
 
 ## Not done (need the authors)
-* **JPlag and Dolos baselines**: need downloading the JPlag jar / installing Dolos; the GST-only and
-  winnowing-only rows above implement the same core algorithms with our tokenizer, but the published tools
-  should be run for the report (`scripts/run_experiments.py` reads any extra score column).
 * **SOCO** (not public) and the **departmental set** (needs a pilot course).
 * **T11 (LLM paraphrase)** and the **Mossad-style iterative insertion attack** (needs an LLM API / budget).

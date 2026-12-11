@@ -5,7 +5,8 @@
 
 Inputs: data/processed/features.jsonl (scripts/build_features.py with the fine-tuned encoder),
 optionally data/processed/features_pretrained.jsonl (same, pre-trained UniXcoder) for the fine-tuning
-ablation, and models/fusion (scripts/train_fusion.py). Writes experiments/results/*.csv and summary.json.
+ablation, models/fusion (scripts/train_fusion.py), and optionally data/processed/external_scores.jsonl
+(scripts/eval_external_baselines.py: the real JPlag and Dolos tools). Writes experiments/results/*.csv and summary.json.
 
 Operating points: every system's threshold is chosen on the validation split (fusion: F0.5, single
 signals and the average: F1), then applied unchanged to test. "Recall at 1% FPR" uses all test
@@ -32,12 +33,37 @@ from codeplag.fusion.train import best_threshold, train_fusion
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "experiments" / "results"
 SIGNALS = {"winnowing (lex_jaccard_idf)": "lex_jaccard_idf", "GST": "struct_gst", "AST dice": "struct_ast_dice",
-           "control flow": "struct_cf_similarity", "UniXcoder (sem_sim)": "sem_sim"}
+           "control flow": "struct_cf_similarity", "UniXcoder (sem_sim)": "sem_sim",
+           "JPlag 6.3 (tool)": "ext_jplag_avg", "Dolos 2.10 (tool)": "ext_dolos"}
 
 
 def load(path: Path) -> dict[str, list[dict]]:
     rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
     return {s: [r for r in rows if r["split"] == s] for s in ("train", "val", "test")}
+
+
+def add_external(split: dict[str, list[dict]], path: Path) -> None:
+    """Attach JPlag/Dolos scores (absent for the training split: those systems are only evaluated)."""
+    if not path.exists():
+        return
+    ext = {}
+    for line in path.read_text().splitlines():
+        r = json.loads(line)
+        ext[frozenset((r["a"], r["b"]))] = r
+    for rows in split.values():
+        for r in rows:
+            e = ext.get(frozenset((r["a"], r["b"])))
+            if e is not None:
+                r["ext_jplag_avg"], r["ext_dolos"] = e["jplag_avg"], e["dolos"]
+                for k, v in e.items():
+                    if k.startswith("jplag_avg_t"):
+                        r["ext_" + k] = v
+    # JPlag with its minimum match length chosen on validation (F1 at the F1-best threshold)
+    variants = sorted({k for r in split["val"] for k in r if k.startswith("ext_jplag_avg_t")})
+    if variants:
+        yv = labels(split["val"])
+        best = max(variants, key=lambda k: best_threshold(np.nan_to_num(column(split["val"], k)), yv, 1.0)[1]["f"])
+        SIGNALS[f"JPlag 6.3, min match {best.rsplit('_t', 1)[1]} tokens (tuned on val)"] = best
 
 
 def labels(rows) -> np.ndarray:
@@ -185,10 +211,12 @@ def main() -> int:
     ap.add_argument("--pretrained-features", type=Path, default=ROOT / "data" / "processed" / "features_pretrained.jsonl")
     ap.add_argument("--model", type=Path, default=ROOT / "models" / "fusion")
     ap.add_argument("--nosem-model", type=Path, default=ROOT / "models" / "fusion-nosem")
+    ap.add_argument("--external", type=Path, default=ROOT / "data" / "processed" / "external_scores.jsonl")
     ap.add_argument("--only", nargs="*", default=["overall", "robustness", "false_positives", "ablation", "calibration"])
     args = ap.parse_args()
 
     split = load(args.features)
+    add_external(split, args.external)
     bundle = FusionBundle.load(args.model)
     nosem = FusionBundle.load(args.nosem_model) if (args.nosem_model / "bundle.pkl").exists() else None
     sys_ = systems(split, bundle, nosem)

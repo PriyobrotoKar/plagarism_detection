@@ -15,6 +15,8 @@ The build plan lives in [`stages/`](stages/README.md).
 | score average of the four signals | 0.944 | 0.991 | 0.967 | 0.998 | 0.936 | 5.9% |
 | winnowing only (MOSS-style) | 0.921 | 0.938 | 0.929 | 0.986 | 0.825 | 7.7% |
 | GST only (JPlag-style) | 0.887 | 0.993 | 0.937 | 0.994 | 0.818 | 12.6% |
+| Dolos 2.10 (published tool) | 0.895 | 0.973 | 0.932 | 0.991 | 0.755 | 11.3% |
+| JPlag 6.3 (published tool, default) | 0.864 | 0.878 | 0.871 | 0.928 | 0.574 | 12.9% |
 
 Contrastive fine-tuning of UniXcoder cuts the encoder's false-positive rate on independent solutions of the
 same problem from 59% to 4.7% (at 90% recall). With five obfuscations composed, recall at 1% FPR stays at
