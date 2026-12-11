@@ -50,12 +50,14 @@ Development (two terminals):
 
 ```bash
 CODEPLAG_DEV_NO_AUTH=1 uvicorn app.main:app --app-dir backend --port 8000
-cd frontend && npm install && npm run dev        # http://localhost:5173
+cd frontend && npm install && npm run dev        # http://localhost:5173 (Node 22)
 ```
 
+`CODEPLAG_API=http://localhost:8080/api npm run dev` points the dev server at the Docker stack instead.
+
 Production: `docker compose up --build` (API, Celery worker, Redis, Postgres, nginx serving the
-dashboard on port 8080). Put `CODEPLAG_API_TOKENS=token1,token2` in `.env`; instructors paste a token
-into the dashboard header. Trained models are mounted read-only from `./models`.
+dashboard on port 8080). Put `CODEPLAG_API_TOKENS=token1,token2` in `.env`; the dashboard asks for
+one in a sign-in dialog and keeps it in the browser. Trained models are mounted read-only from `./models`.
 
 Settings (environment variables):
 

@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>codeplag dashboard</title>
+    <script>
+      // Apply the saved theme before first paint (dark by default) to avoid a white flash.
+      if ((localStorage.getItem("codeplag-theme") ?? "dark") === "dark") document.documentElement.classList.add("dark");
+    </script>
   </head>
   <body>
     <div id="root"></div>

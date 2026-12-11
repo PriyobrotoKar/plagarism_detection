@@ -1,42 +1,34 @@
-import { useEffect, useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
-import { api, getToken, setToken } from "./api";
-import Analyses from "./pages/Analyses";
-import Overview from "./pages/Overview";
-import PairView from "./pages/PairView";
-
-function TokenBox() {
-  const [value, setValue] = useState(getToken());
-  const [ok, setOk] = useState<boolean | null>(null);
-  useEffect(() => { api("/analyses").then(() => setOk(true)).catch(() => setOk(false)); }, []);
-  return (
-    <form className="token" onSubmit={(e) => { e.preventDefault(); setToken(value); location.reload(); }}>
-      <input type="password" placeholder="instructor token" value={value} onChange={(e) => setValue(e.target.value)} />
-      <button type="submit">Save</button>
-      {ok === false && <span className="warn">not signed in</span>}
-    </form>
-  );
-}
+import { Route, Routes } from "react-router-dom";
+import { AppSidebar } from "@/components/app-sidebar";
+import { SignInDialog } from "@/components/sign-in-dialog";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/toast";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AppStateProvider } from "@/lib/app-state";
+import Analyses from "@/pages/Analyses";
+import NewAnalysis from "@/pages/NewAnalysis";
+import Overview from "@/pages/Overview";
+import PairView from "@/pages/PairView";
 
 export default function App() {
   return (
-    <>
-      <header>
-        <Link to="/" className="brand">codeplag</Link>
-        <span className="sub">hybrid source-code similarity</span>
-        <TokenBox />
-      </header>
-      <div className="disclaimer" role="note">
-        <strong>Evidence, not verdicts.</strong> Scores show how similar two submissions are. Independent solutions to
-        tightly specified problems can look alike: every flagged pair needs an instructor's review before any action.
-      </div>
-      <main>
-        <Routes>
-          <Route path="/" element={<Analyses />} />
-          <Route path="/analyses/:id" element={<Overview />} />
-          <Route path="/pairs/:id" element={<PairView />} />
-        </Routes>
-      </main>
-    </>
+    <AppStateProvider>
+      <TooltipProvider>
+        <Toaster>
+          <SidebarProvider>
+            <AppSidebar />
+            <SidebarInset>
+              <Routes>
+                <Route path="/" element={<NewAnalysis />} />
+                <Route path="/analyses" element={<Analyses />} />
+                <Route path="/analyses/:id" element={<Overview />} />
+                <Route path="/pairs/:id" element={<PairView />} />
+              </Routes>
+            </SidebarInset>
+          </SidebarProvider>
+          <SignInDialog />
+        </Toaster>
+      </TooltipProvider>
+    </AppStateProvider>
   );
 }

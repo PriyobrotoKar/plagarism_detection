@@ -1,24 +1,28 @@
+import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+
+const config = {
+  count: { label: "Pairs", color: "var(--chart-1)" },
+  flagged: { label: "Flagged", color: "var(--chart-2)" },
+} satisfies ChartConfig;
+
+// Distribution of candidate-pair probabilities; bins above the flagging threshold are highlighted.
 export function Histogram({ bins, threshold }: { bins: { lo: number; hi: number; count: number }[]; threshold: number | null }) {
-  const peak = Math.max(1, ...bins.map((b) => b.count));
-  const w = 520, h = 140, bw = w / bins.length;
+  const data = bins.map((b) => ({
+    range: `${b.lo.toFixed(2)}–${b.hi.toFixed(2)}`, start: b.lo.toFixed(2), count: b.count,
+    hot: threshold !== null && b.hi > threshold,
+  }));
   return (
-    <svg viewBox={`0 0 ${w} ${h + 18}`} className="hist" role="img" aria-label="Probability histogram">
-      {bins.map((b, i) => {
-        const bh = (b.count / peak) * (h - 14);
-        const hot = threshold !== null && b.hi > threshold;
-        return (
-          <g key={i}>
-            <rect x={i * bw + 1} y={h - bh} width={bw - 2} height={bh} className={hot ? "bar hot" : "bar"}>
-              <title>{`${b.lo.toFixed(2)}–${b.hi.toFixed(2)}: ${b.count} pairs`}</title>
-            </rect>
-            {b.count > 0 && <text x={i * bw + bw / 2} y={h - bh - 3} textAnchor="middle" className="small">{b.count}</text>}
-          </g>
-        );
-      })}
-      {threshold !== null && <line x1={threshold * w} x2={threshold * w} y1={0} y2={h} className="threshold" />}
-      {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-        <text key={t} x={Math.min(w - 10, Math.max(10, t * w))} y={h + 14} textAnchor="middle" className="small">{t}</text>
-      ))}
-    </svg>
+    <ChartContainer config={config} className="aspect-auto h-56 w-full">
+      <BarChart data={data} margin={{ top: 16, left: -16, right: 4 }}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="start" tickLine={false} axisLine={false} interval={3} fontSize={11} />
+        <YAxis tickLine={false} axisLine={false} allowDecimals={false} scale="sqrt" fontSize={11} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent labelFormatter={(_, p) => `p ${p?.[0]?.payload?.range ?? ""}`} />} />
+        <Bar dataKey="count" radius={4} isAnimationActive={false} label={{ position: "top", fontSize: 11, className: "fill-muted-foreground" }}>
+          {data.map((d) => <Cell key={d.range} fill={d.hot ? "var(--color-flagged)" : "var(--color-count)"} />)}
+        </Bar>
+      </BarChart>
+    </ChartContainer>
   );
 }

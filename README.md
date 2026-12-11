@@ -24,6 +24,8 @@ same problem from 59% to 4.7% (at 90% recall). With five obfuscations composed, 
 CPU cores. Full tables, limitations (IR-Plag Level 6, BigCloneBench) and figures:
 [`stages/11_evaluation.md`](stages/11_evaluation.md), [`experiments/`](experiments/README.md).
 
+![Dashboard: new analysis](docs/screenshots/new_analysis.jpg)
+
 ![Dashboard: pair evidence](docs/screenshots/pair_evidence.jpg)
 
 Scores are **evidence for an instructor's review, not verdicts**.
@@ -64,7 +66,7 @@ src/codeplag/
   eval/         metrics, baselines, experiments                           (Stage 11)
   pipeline.py   end-to-end detection                                      (Stage 08)
 backend/        FastAPI + SQLAlchemy + Celery service                     (Stage 09)
-frontend/       React dashboard                                           (Stage 10)
+frontend/       React dashboard (Tailwind CSS v4, shadcn/ui)              (Stage 10)
 tests/  scripts/  data/  models/  experiments/  docs/
 ```
 
