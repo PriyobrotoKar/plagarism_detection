@@ -42,8 +42,9 @@ Stage 08. Libraries: FastAPI, Celery, Redis, SQLAlchemy, PostgreSQL, S3-compatib
   index and then added to it (fingerprints only), so the next cohort sees this one.
 * Storage: uploads and reports on the local filesystem (`CODEPLAG_STORAGE_DIR`, a shared volume in
   Docker); metadata/results in SQLite (dev) or PostgreSQL (compose).
-* Auth: instructor bearer tokens (`CODEPLAG_API_TOKENS`), constant-time comparison; report files accept
-  `?token=` so links open in a new tab. The instructor id stored on decisions is a hash prefix of the token.
+* Auth: instructor bearer tokens (`CODEPLAG_API_TOKENS`), constant-time comparison. The HTML report opens
+  in a new tab through a signed link that expires after an hour and covers one analysis
+  (`POST /analyses/{id}/report-link`), so tokens never appear in URLs. The instructor id stored on decisions is a hash prefix of the token.
 * Extra endpoints beyond the plan: histogram, submissions, static report files, decisions export
   (JSON lines of labelled pairs with features: retraining data), courses/assignments.
 

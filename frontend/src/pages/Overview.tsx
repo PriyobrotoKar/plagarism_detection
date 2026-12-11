@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api, fmtP, reportUrl, type Analysis, type Cluster, type Pair } from "../api";
+import { api, fmtP, openReport, type Analysis, type Cluster, type Pair } from "../api";
 import { ClusterGraph } from "../components/ClusterGraph";
 import { Histogram } from "../components/Histogram";
 
@@ -57,7 +57,7 @@ export default function Overview() {
   return (
     <>
       <div className="title"><h1>{analysis.name}</h1>
-        <a href={reportUrl(id)} target="_blank" rel="noreferrer">static HTML report ↗</a></div>
+        <a href="#" onClick={(e) => { e.preventDefault(); openReport(id).catch((err) => alert(String(err))); }}>static HTML report ↗</a></div>
       {heuristic && <p className="warn">No trained fusion model was available: scores are uncalibrated similarity averages.</p>}
       <div className="cards">
         <div className="card"><b>{analysis.n_submissions}</b><span>submissions</span></div>

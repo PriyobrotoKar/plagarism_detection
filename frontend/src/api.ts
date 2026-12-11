@@ -48,5 +48,14 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
-export const reportUrl = (id: string, path = "index.html") =>
-  `${API}/analyses/${id}/report/${path}?token=${encodeURIComponent(getToken())}`;
+/** Opens the static HTML report in a new tab through a short-lived signed link (no token in the URL). */
+export async function openReport(id: string) {
+  const tab = window.open("", "_blank");  // opened synchronously so popup blockers allow it
+  try {
+    const { path } = await api<{ path: string }>(`/analyses/${id}/report-link`, { method: "POST" });
+    if (tab) { tab.opener = null; tab.location.href = API + path; } else window.location.href = API + path;
+  } catch (e) {
+    tab?.close();
+    throw e;
+  }
+}

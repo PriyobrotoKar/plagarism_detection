@@ -20,14 +20,20 @@ All stages.
 - CI is green; tagged `v1.0.0` release.
 
 ## Implementation notes
-* **CI** (`.github/workflows/ci.yml`): ruff + pytest on Python 3.12 (CPU torch, Java 21 for the Java
-  verification tests) and a type-checked production build of the dashboard; green since its first run.
-  mypy is not in CI: the code is annotated but not yet mypy-clean, and a failing type-check job would
-  only be noise — left as a follow-up.
+* **CI** (`.github/workflows/ci.yml`): ruff, mypy (`src/` and `backend/app/`, settings in
+  `pyproject.toml`) and pytest on Python 3.12 (CPU torch, Java 21 for the Java verification tests),
+  and a type-checked production build of the dashboard. Making the code mypy-clean fixed 37 findings,
+  mostly missing annotations and unchecked `None` from Tree-sitter field lookups.
 * **Docker**: `Dockerfile` (CPU torch, non-root user, models mounted read-only at `/app/models`,
   `CODEPLAG_MODELS_DIR`), `frontend/Dockerfile` (build → nginx, `/api` proxied), `docker-compose.yml`
   (api, Celery worker, Redis, Postgres with health check, frontend on :8080, shared storage volume).
-  **Not run here** (the Docker daemon was not available on the development machine).
+  Verified with Docker 29.8 (Linux VM, 4 GB, 8 CPUs): all five services start; through nginx on :8080
+  the dashboard signs in, a 23-submission C cohort with the semantic stage runs on the Celery worker in
+  22 s with results identical to a local run, and the pair view and HTML report render. API and worker
+  share one image (`codeplag:latest`, 1.9 GB). The test found one problem, now fixed: the report link
+  carried the instructor token in its query string (visible in proxy logs and browser history). The API
+  now issues signed links that expire after an hour and open one analysis's report
+  (`POST /analyses/{id}/report-link`), and tokens are no longer accepted in URLs.
 * **Model artefacts**: `scripts/package_models.py pack` builds `dist/codeplag-models-<version>.tar.gz`
   (+ `.sha256`) from `models/unixcoder-codeplag` and `models/fusion` for a GitHub release;
   `unpack` verifies the checksum and extracts into `models/`.
@@ -36,7 +42,6 @@ All stages.
   `experiments/README.md`, screenshots in `docs/screenshots/`.
 
 ## Left for the authors
-* `docker compose up` on a Linux machine (acceptance) and fixing whatever it shows.
 * Tagging **v1.0.0** and publishing the release with the model archive as an asset.
 * The course **pilot** and instructor feedback.
 * Updating the LaTeX report and paper with the numbers in `stages/11_evaluation.md`.

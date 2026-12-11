@@ -46,7 +46,7 @@ Submissions + Template/Archive
 
 All twelve stages are implemented, tested (141 tests, CI green) and documented in their files, with
 deviations from the plan recorded under **Deviations**. Headline results: `11_evaluation.md`.
-Open items that need the authors: Docker compose run on Linux, v1.0.0 release, course pilot, JPlag/Dolos
+Open items that need the authors: v1.0.0 release, course pilot, JPlag/Dolos
 runs, SOCO and departmental data, T11 (LLM paraphrase), and the LaTeX report/paper update.
 
 ## Conventions

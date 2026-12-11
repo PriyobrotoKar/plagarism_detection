@@ -27,3 +27,6 @@ frontend/dist/
 # API storage (uploads, results, sqlite)
 storage/
 backend/storage/
+
+# local secrets for docker compose
+.env

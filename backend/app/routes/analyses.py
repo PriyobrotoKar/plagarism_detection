@@ -10,13 +10,15 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..auth import require_instructor
+from ..auth import require_instructor, sign_report_link, verify_report_link
 from ..jobs import analysis_dir
 from ..models import Analysis, Assignment, ClusterRow, Decision, PairResult, SubmissionRow
 from ..schemas import AnalysisOut, ClusterOut, PairOut, SubmissionOut
 from .deps import get_db
 
 router = APIRouter(prefix="/analyses", tags=["analyses"], dependencies=[Depends(require_instructor)])
+# Signed, expiring report links: authorised by the signature in the path, not by a bearer token.
+public_router = APIRouter(prefix="/analyses", tags=["analyses"])
 LANGS = {"c", "cpp", "java", "python"}
 
 
@@ -129,15 +131,34 @@ def list_submissions(analysis_id: str, db: Session = Depends(get_db)):
     return list(db.scalars(select(SubmissionRow).where(SubmissionRow.analysis_id == analysis_id).order_by(SubmissionRow.name)))
 
 
-@router.get("/{analysis_id}/report/{path:path}")
-def report_file(analysis_id: str, path: str, request: Request, db: Session = Depends(get_db)):
-    """The static HTML report and results.json produced by the pipeline."""
-    _get(db, analysis_id)
+def _report_file(request: Request, analysis_id: str, path: str):
     root = (analysis_dir(request.app.state.settings, analysis_id) / "report").resolve()
     target = (root / (path or "index.html")).resolve()
     if root not in target.parents and target != root or not target.is_file():
         raise HTTPException(404, "not found")
     return FileResponse(target)
+
+
+@router.get("/{analysis_id}/report/{path:path}")
+def report_file(analysis_id: str, path: str, request: Request, db: Session = Depends(get_db)):
+    """The static HTML report and results.json produced by the pipeline."""
+    _get(db, analysis_id)
+    return _report_file(request, analysis_id, path)
+
+
+@router.post("/{analysis_id}/report-link")
+def report_link(analysis_id: str, request: Request, db: Session = Depends(get_db)):
+    """A link to the HTML report that works without a token for one hour (for opening in a new tab)."""
+    _get(db, analysis_id)
+    signed = sign_report_link(request.app.state.settings, analysis_id)
+    return {"path": f"/analyses/{analysis_id}/shared/{signed}/index.html"}
+
+
+@public_router.get("/{analysis_id}/shared/{signed}/{path:path}", include_in_schema=False)
+def shared_report_file(analysis_id: str, signed: str, path: str, request: Request):
+    if not verify_report_link(request.app.state.settings, analysis_id, signed):
+        raise HTTPException(403, "report link invalid or expired; open the report again from the dashboard")
+    return _report_file(request, analysis_id, path)
 
 
 @router.delete("/{analysis_id}", status_code=204)

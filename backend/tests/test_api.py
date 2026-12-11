@@ -89,6 +89,18 @@ def test_full_flow(client):
     assert "Evidence, not a verdict" in client.get(f"/analyses/{aid}/report/index.html", headers=AUTH).text
     assert client.get(f"/analyses/{aid}/report/../../../etc/passwd", headers=AUTH).status_code == 404
 
+    # signed report links: no bearer header needed, scoped to one analysis, tokens never accepted in the URL
+    assert client.get(f"/analyses/{aid}/report/index.html?token={TOKEN}").status_code == 401
+    assert client.post(f"/analyses/{aid}/report-link").status_code == 401
+    link = client.post(f"/analyses/{aid}/report-link", headers=AUTH).json()["path"]
+    assert TOKEN not in link
+    assert "Evidence, not a verdict" in client.get(link).text
+    signed = link.split("/shared/")[1].split("/")[0]
+    assert client.get(link.replace("index.html", "results.json")).status_code == 200  # relative links work
+    assert client.get(f"/analyses/other/shared/{signed}/index.html").status_code == 403
+    assert client.get(link.replace(signed, signed[:-1] + ("0" if signed[-1] != "0" else "1"))).status_code == 403
+    assert client.get(link.replace("index.html", "../../../../etc/passwd")).status_code in (403, 404)
+
     # a second run on the same assignment finds the first cohort in the archive
     r2 = client.post("/analyses", headers=AUTH, files={"submissions": ("subs.zip", cohort_zip(), "application/zip")},
                      data={"assignment_id": assignment["id"], "semantic": "false", "archive": "true"}).json()
@@ -120,3 +132,16 @@ def test_bad_uploads(client):
 def test_times_are_utc(client):
     course = client.post("/courses", json={"name": "X"}, headers=AUTH).json()
     assert course["created"].endswith(("+00:00", "Z"))
+
+
+def test_report_link_expires():
+    from types import SimpleNamespace
+
+    from app.auth import REPORT_LINK_TTL_S, sign_report_link, verify_report_link
+
+    settings = SimpleNamespace(api_tokens=("t1",))
+    signed = sign_report_link(settings, "a1", now=1000.0)
+    assert verify_report_link(settings, "a1", signed, now=1000.0 + REPORT_LINK_TTL_S - 1)
+    assert not verify_report_link(settings, "a1", signed, now=1000.0 + REPORT_LINK_TTL_S + 1)
+    assert not verify_report_link(SimpleNamespace(api_tokens=("t2",)), "a1", signed, now=1000.0)  # rotated tokens
+    assert not verify_report_link(settings, "a1", "garbage", now=1000.0)

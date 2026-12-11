@@ -3,6 +3,7 @@
 # of them into the dashboard's token box.
 x-codeplag: &codeplag
   build: .
+  image: codeplag:latest           # one image for api and worker
   environment:
     CODEPLAG_DATABASE_URL: postgresql+psycopg://codeplag:codeplag@postgres:5432/codeplag
     CODEPLAG_JOB_BACKEND: celery

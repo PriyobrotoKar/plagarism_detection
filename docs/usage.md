@@ -73,7 +73,7 @@ Settings (environment variables):
 ### API reference
 
 Interactive OpenAPI docs are served at `/docs`. All endpoints except `/health` need
-`Authorization: Bearer <token>` (report files also accept `?token=`).
+`Authorization: Bearer <token>`, except signed report links (below).
 
 | method & path | |
 |---|---|
@@ -84,6 +84,7 @@ Interactive OpenAPI docs are served at `/docs`. All endpoints except `/health` n
 | `GET /analyses/{id}/pairs?sort=prob&flagged=&archive=&limit=&offset=` | ranked pairs with features and latest decision |
 | `GET /analyses/{id}/histogram`, `/clusters`, `/submissions` | overview data |
 | `GET /analyses/{id}/report/{path}` | the static HTML report and `results.json` |
+| `POST /analyses/{id}/report-link` | a link to the HTML report that works without a token for one hour (what the dashboard opens) |
 | `DELETE /analyses/{id}` | deletes uploads, results and decisions |
 | `GET /pairs/{id}` | full evidence + both submissions' code |
 | `POST /pairs/{id}/decision` | `{"decision": "confirmed" | "dismissed", "note": ""}` |
