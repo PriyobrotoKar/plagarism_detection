@@ -18,7 +18,8 @@ class LexicalConfig(BaseModel):
     lsh_rows: int = 4  # r  -> threshold ~ (1/b)^(1/r)
     exact_all_pairs_max_n: int = 500
     candidate_min_score: float = 0.05
-    candidate_top_k: int = 2000
+    candidate_top_k: int = 2000  # floor on candidates kept regardless of score ...
+    candidate_top_k_per_submission: int = 5  # ... raised to this many per submission for large cohorts
     min_docs_for_idf: int = 10  # below this cohort size all IDF weights are 1 (plain Jaccard)
 
 

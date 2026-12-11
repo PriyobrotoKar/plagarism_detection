@@ -95,12 +95,13 @@ def _widen_ints(src: Source) -> list[Edit]:
         type_node = decl.child_by_field_name("type")
         if type_node is None or src.t(type_node) != "int":
             continue
-        names = []
+        names: list[str] | None = []
         for d in decl.children_by_field_name("declarator"):
             ident = d if d.type == "identifier" else (d.child_by_field_name("declarator") if d.type == "init_declarator" else None)
             if ident is None or ident.type != "identifier":
                 names = None
                 break
+            assert names is not None
             names.append(src.t(ident))
         if names and not (set(names) & unsafe):
             edits.append(Edit(type_node.start_byte, type_node.end_byte, "long"))

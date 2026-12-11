@@ -47,6 +47,11 @@ packages = ["src/codeplag"]
 testpaths = ["tests", "backend/tests"]
 pythonpath = ["backend"]
 
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "backend/app"]
+ignore_missing_imports = true   # tree-sitter grammars, sklearn, shap, xgboost ship no stubs
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

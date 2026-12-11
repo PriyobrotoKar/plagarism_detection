@@ -200,7 +200,8 @@ def train(encoder, programs: dict[str, Program], train_examples: list[Example], 
         for b in range(steps_per_epoch):
             batch = order[b * config.batch_pairs : (b + 1) * config.batch_pairs]
             # No duplicate programs in one batch: they would be false in-batch negatives.
-            seen, clean = set(), []
+            seen: set[str] = set()
+            clean = []
             for ex in batch:
                 ids = {ex.anchor, ex.positive}
                 if not ids & seen:

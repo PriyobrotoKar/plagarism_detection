@@ -146,6 +146,7 @@ def _c_t5(src: Source, rng: random.Random) -> list[Edit]:
         protos = []
         for item in movable:
             fn = _c_function_item(item)
+            assert fn is not None  # movable items were selected by _c_function_item
             body = fn.child_by_field_name("body")
             declarator = fn.child_by_field_name("declarator")
             if body is None or declarator is None or declarator.end_byte != max(

@@ -40,7 +40,7 @@ def _code_columns(sub: Submission, spans_by_region: list[list], side: str) -> li
                     colour.setdefault(line, (ri, PALETTE[ri % len(PALETTE)]))
         lines = []
         for n, text in enumerate(f.text.splitlines() or [""], 1):
-            ri, c = colour.get(n, (None, None))
+            ri, c = colour.get(n, (None, None))  # type: ignore[assignment]  # None = unmatched line
             lines.append({"n": n, "html": html.escape(text.expandtabs(4)) or "&nbsp;", "colour": c, "region": ri,
                           "id": f"{side}-f{fi}-l{n}"})
         files.append({"name": f.path.as_posix(), "lines": lines, "index": fi})

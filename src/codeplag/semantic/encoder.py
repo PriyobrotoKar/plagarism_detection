@@ -54,7 +54,7 @@ class Encoder:
         t = self.tokenizer
         prefix = [t.cls_token_id] + ([self._mode_id, t.sep_token_id] if self._mode_id is not None else [])
         room = self.max_tokens - len(prefix) - 1
-        ids = t.convert_tokens_to_ids(t.tokenize(text)[:room])
+        ids: list[int] = t.convert_tokens_to_ids(t.tokenize(text)[:room])  # type: ignore[assignment]  # list in, list out
         return prefix + ids + [t.sep_token_id]
 
     def batch_inputs(self, texts: list[str]):

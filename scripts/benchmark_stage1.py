@@ -55,7 +55,7 @@ def main() -> None:
     print(f"Preprocessing: {n_honest} files, {lines:,} lines, {tokens:,} tokens in {pre_s:.2f}s")
 
     cohort, truth, kinds = build_cohort(n_honest - args.plagiarised, args.plagiarised, args.seed)
-    cfg = LexicalConfig(candidate_top_k=0)
+    cfg = LexicalConfig(candidate_top_k=0, candidate_top_k_per_submission=0)
     t = time.perf_counter()
     result = generate_candidates(cohort, cfg)
     lex_s = time.perf_counter() - t

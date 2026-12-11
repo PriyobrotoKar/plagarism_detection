@@ -166,13 +166,17 @@ def _c_switch(src: Source, node: ts.Node) -> Edit | None:
         return None  # only start at the head of a chain
     if node.parent is not None and node.parent.type == "if_statement" and _alternative(src, node.parent) == node:
         return None
-    branches, var, cur = [], None, node
+    branches: list[tuple[str, ts.Node | None]] = []
+    var: str | None = None
+    cur: ts.Node | None = node
     while cur is not None and cur.type == "if_statement":
         cond = cur.child_by_field_name("condition")
         expr = cond.named_children[0] if cond is not None and cond.named_child_count == 1 else None
         if expr is None or expr.type != "binary_expression" or src.t(expr.child_by_field_name("operator") or expr.children[1]) != "==":
             return None
         left, right = expr.child_by_field_name("left"), expr.child_by_field_name("right")
+        if left is None or right is None:
+            return None
         if left.type == "identifier" and right.type in _CASE_LITERALS:
             v, k = src.t(left), src.t(right)
         elif right.type == "identifier" and left.type in _CASE_LITERALS:
@@ -195,6 +199,7 @@ def _c_switch(src: Source, node: ts.Node) -> Edit | None:
     indent = src.line_indent(node)
     lines = [f"switch ({var}) {{"]
     for k, body in branches:
+        assert body is not None  # checked above
         lines.append(f"{indent}    case {k}: {_braced(src, body)} break;")
     if default is not None:
         lines.append(f"{indent}    default: {_braced(src, default)} break;")

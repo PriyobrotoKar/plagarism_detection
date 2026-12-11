@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+from typing import Any
 
 
 class Language(str, Enum):
@@ -68,7 +69,7 @@ class Token:
 class NormalisedSubmission:
     submission: Submission
     tokens: list[Token]
-    trees: list[object] = field(default_factory=list)  # one Tree-sitter tree per file
+    trees: list[Any] = field(default_factory=list)  # one Tree-sitter tree per file
     error_nodes: int = 0
     template_fraction_removed: float = 0.0
     trivial: bool = False

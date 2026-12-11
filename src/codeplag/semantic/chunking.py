@@ -83,7 +83,8 @@ def _split(src: Source, fn: ts.Node, comments, name, file_index, count, max_toke
     header = _clean(src, fn.start_byte, body.start_byte, comments)
     budget = max(32, max_tokens - count(header))
     sizes = [count(_clean(src, s.start_byte, s.end_byte, comments)) for s in stmts]
-    chunks, i = [], 0
+    chunks: list[Chunk] = []
+    i = 0
     while i < len(stmts):
         j, used = i, 0
         while j < len(stmts) and (j == i or used + sizes[j] <= budget):

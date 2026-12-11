@@ -6,6 +6,7 @@ import json
 import pickle
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -46,15 +47,15 @@ class HeuristicModel:
 
 @dataclass
 class FusionBundle:
-    classifier: object
-    calibrator: object
+    classifier: Any
+    calibrator: Any
     threshold: float
     feature_names: tuple[str, ...] = FEATURES
     schema_version: int = SCHEMA_VERSION
     meta: dict = field(default_factory=dict)
     calibrated: bool = True
     kind: str = "xgboost"
-    _explainer: object = None
+    _explainer: Any = None
 
     def raw_scores(self, rows: list[dict[str, float]]) -> np.ndarray:
         return self.classifier.predict_proba(feature_matrix(rows, self.feature_names))[:, 1]

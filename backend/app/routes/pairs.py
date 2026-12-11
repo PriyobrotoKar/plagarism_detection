@@ -29,6 +29,7 @@ def get_pair(pair_id: int, db: Session = Depends(get_db)):
     if pair is None:
         raise HTTPException(404, "pair not found")
     analysis = db.get(Analysis, pair.analysis_id)
+    assert analysis is not None  # foreign key
     return PairDetail(
         id=pair.id, a=pair.a, b=pair.b, probability=pair.probability, flagged=pair.flagged, archive=pair.archive,
         features=pair.features, decision=pair.decisions[-1].decision if pair.decisions else None,

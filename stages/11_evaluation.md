@@ -157,14 +157,18 @@ tests, Stage 01).
 | 50 | 106 | 91.3% | 1.00 | 1.1 s | 13.9 s | – |
 | 100 | 339 | 93.2% | 1.00 | 1.7 s | 19.2 s | 56.6 s |
 | 200 | 1,428 | 92.8% | 0.95 | 4.9 s | 37.6 s | – |
-| 300 | 2,000 (cap) | 95.5% | – | – | 59.8 s | 161.8 s |
-| 400 | 2,000 (cap) | 97.5% | 0.99 | 10.0 s | – | – |
+| 300 | 2,000 (floor) | 95.5% | – | – | 59.8 s | 161.8 s |
+| 400 | 2,000 (floor) | 97.5% | 0.99 | 10.0 s | – | – |
 
 (Measured before the final fusion retraining; fusion inference is < 1 s and does not change these.)
 300 submissions with the semantic stage on 4 CPU threads: 2.7 minutes (Stage 05/08 acceptance met).
 Stage-1 candidate recall is 0.95–1.00 (target ≥ 99% met at 50, 100 and 400; at 200, 2 of 40 planted
-copies were pruned). The candidate cap (`candidate_top_k = 2000`) binds from ~300 submissions;
-raise it for large cohorts. The "other flagged pairs" in the CSV are mostly genuine duplicates in the
+copies were pruned). Every pair scoring ≥ 0.05 is kept, plus the best-ranked pairs up to a floor
+of 2,000; from ~300 submissions that floor sets the count. The missed planted copies at 50–400
+submissions share **no** fingerprint with their source (heavily rewritten small files), so no lexical
+setting recovers them. At 800 submissions one planted copy ranked 3,360th of 21,177 overlapping pairs,
+just past the 3,214 kept; the floor now grows with the cohort (`max(2000, 5 × n)`: 4,000 at 800,
+unchanged up to 400, so the table above stands). The "other flagged pairs" in the CSV are mostly genuine duplicates in the
 source pool (vendored copies of the same library inside different packages), not detector errors.
 
 ### Calibration

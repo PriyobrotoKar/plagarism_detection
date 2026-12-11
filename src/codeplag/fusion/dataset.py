@@ -49,7 +49,7 @@ def cohort_pair_features(cohort: Cohort, pairs: list[PairScore], encoder=None, c
         sprofiles = build_profiles(cohort, encoder, sem or SemanticConfig(), cache)
         for p in pairs:
             p.features.update(score_pair(sprofiles[p.a], sprofiles[p.b], top_k=0)[0])
-        groups = defaultdict(dict)
+        groups: defaultdict[str, dict] = defaultdict(dict)
         for sid, prof in sprofiles.items():
             groups[(problem_of or {}).get(sid, "")][sid] = prof
         sem_by_problem = {k: cohort_sem_mean(v) for k, v in groups.items()}

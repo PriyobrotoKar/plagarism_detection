@@ -38,7 +38,9 @@ class EmbeddingCache:
         return len(self._vectors)
 
     def save(self, path: str | Path | None = None) -> None:
-        path = Path(path or self.path)
+        path = Path(path or self.path or "")
+        if not path.name:
+            raise ValueError("no path given for the embedding cache")
         path.parent.mkdir(parents=True, exist_ok=True)
         keys = list(self._vectors)
         vectors = np.stack([self._vectors[k] for k in keys]) if keys else np.zeros((0, 0), np.float32)

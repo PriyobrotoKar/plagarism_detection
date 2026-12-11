@@ -100,7 +100,7 @@ def build_cohort(n_honest: int = 100, n_plagiarised: int = 40, seed: int = 0) ->
             k = partial_copy(k, hosts[i].kinds, 0.5, rng)
         sid = f"plag{i:02d}_{kind}"
         subs.append(from_kinds(sid, k))
-        pair = tuple(sorted((src.submission.id, sid)))
+        pair = (min(src.submission.id, sid), max(src.submission.id, sid))
         truth.add(pair)
         kinds_used[pair] = kind
     return Cohort(submissions=subs), truth, kinds_used

@@ -155,7 +155,7 @@ def t7_split_functions(src: Source, rng: random.Random) -> str | None:
     split = {Language.PYTHON: _python_split, Language.JAVA: _java_split}.get(src.language, _c_split)
     fn_type = "method_declaration" if src.language is Language.JAVA else "function_definition"
     candidates = [fn for fn in src.find(fn_type)]
-    edits = []
+    edits: list[Edit] = []
     for fn in sample_sites(candidates, rng, 0.4):
         edit = split(src, fn, names)
         if edit is not None and not any(edit.start < e.end and e.start < edit.end for e in edits):

@@ -70,7 +70,7 @@ tests/  scripts/  data/  models/  experiments/  docs/
 
 ```bash
 pip install -e ".[parse,ml,semantic,api,dev]"
-ruff check src scripts backend tests && pytest      # what CI runs
+ruff check src scripts backend tests && mypy && pytest      # what CI runs
 cd frontend && npm install && npm run build
 ```
 

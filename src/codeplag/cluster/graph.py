@@ -39,7 +39,7 @@ def likely_source(members: list[str], pairs: dict[tuple[str, str], PairScore],
     """Earliest submission if every member has a timestamp; otherwise the member whose own content is
     most contained in the others (mean containment C(x -> y) over the group)."""
     if timestamps and all(timestamps.get(m) is not None for m in members):
-        first = min(members, key=lambda m: timestamps[m])
+        first = min(members, key=lambda m: timestamps[m] or 0.0)
         return first, "earliest submission time"
     score = {}
     for x in members:
@@ -68,7 +68,7 @@ def find_clusters(pairs: list[PairScore], threshold: float, timestamps: dict[str
         return []
     communities = nx.community.louvain_communities(g, weight="weight", resolution=resolution, seed=seed)
     by_key = {(p.a, p.b): p for p in pairs}
-    clusters = []
+    clusters: list[Cluster] = []
     for members in sorted((sorted(c) for c in communities if len(c) >= 2), key=lambda c: (-len(c), c)):
         sub = g.subgraph(members)
         edges = sorted(((a, b, d["weight"]) for a, b, d in sub.edges(data=True)), key=lambda e: -e[2])

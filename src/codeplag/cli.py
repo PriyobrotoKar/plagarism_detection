@@ -12,6 +12,7 @@ import json
 import random
 import sys
 from pathlib import Path
+from typing import Any
 
 import typer
 
@@ -126,13 +127,13 @@ def compare(
         for s in (na, nb):
             chunks = submission_chunks(s.submission, enc, cfg.semantic)
             profiles.append(SemanticProfile(chunks, enc.embed([c.text for c in chunks])))
-        feats, pair.chunk_matches = score_pair(*profiles)
+        feats, pair.chunk_matches = score_pair(profiles[0], profiles[1])
         pair.features.update(feats)
     add_context_features({s.submission.id: s for s in (na, nb)}, [pair])
     model = load_model(DEFAULT_FUSION)
     prob = float(model.predict_proba([pair.features])[0])
     shap = model.explain([pair.features])[0]
-    result = {"a": pair.a, "b": pair.b, "probability": prob, "flagged": prob >= model.threshold,
+    result: dict[str, Any] = {"a": pair.a, "b": pair.b, "probability": prob, "flagged": prob >= model.threshold,
               "model": model.kind, "features": pair.features,
               "top_drivers": top_contributions(shap),
               "function_matches": [(c.a_name, c.b_name, round(c.score, 3)) for c in pair.chunk_matches]}

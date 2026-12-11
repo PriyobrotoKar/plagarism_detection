@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import itertools
 import random
+from typing import Any
 
 import numpy as np
 
@@ -13,7 +14,7 @@ from .calibrate import Calibrator, ece, reliability
 from .features import FEATURES, SEMANTIC, feature_matrix
 from .model import FusionBundle, score_average
 
-GRID = {"max_depth": [3, 5], "n_estimators": [200, 500], "learning_rate": [0.05, 0.1], "min_child_weight": [1, 5]}
+GRID: dict[str, list[Any]] = {"max_depth": [3, 5], "n_estimators": [200, 500], "learning_rate": [0.05, 0.1], "min_child_weight": [1, 5]}
 
 
 def fbeta(precision: float, recall: float, beta: float) -> float:
@@ -68,7 +69,7 @@ def train_fusion(train_rows: list[dict], train_labels: np.ndarray, val_rows: lis
     X, Xv = feature_matrix(rows, features), feature_matrix(val_rows, features)
     pos_weight = float((labels == 0).sum() / max(1, (labels == 1).sum()))
     search = []
-    best = None
+    best: tuple[float, dict, Any] | None = None
     for values in itertools.product(*GRID.values()):
         params = dict(zip(GRID, values))
         clf = XGBClassifier(**params, scale_pos_weight=pos_weight, subsample=0.9, colsample_bytree=0.9,
@@ -80,6 +81,7 @@ def train_fusion(train_rows: list[dict], train_labels: np.ndarray, val_rows: lis
         log({"event": "grid", **params, "val_logloss": round(loss, 4)})
         if best is None or loss < best[0]:
             best = (loss, params, clf)
+    assert best is not None
     _, params, clf = best
     raw_val = clf.predict_proba(Xv)[:, 1]
     # Calibration data: validation plus out-of-fold predictions on the training set (more, and harder,

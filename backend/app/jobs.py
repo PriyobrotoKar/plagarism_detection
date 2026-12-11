@@ -9,15 +9,19 @@ import threading
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from sqlalchemy import select
 
 from .models import Analysis, ClusterRow, PairResult, SubmissionRow
 
+if TYPE_CHECKING:  # torch is imported lazily, on the first analysis
+    from codeplag.pipeline import Pipeline
+
 # Rough share of the run time per stage, for the progress bar.
 STAGE_PROGRESS = {"preprocess": 0.1, "lexical": 0.2, "structural": 0.4, "semantic": 0.8, "fusion": 0.85,
                   "clustering": 0.9, "archive": 0.92, "report": 0.95}
-_pipelines: dict[tuple, object] = {}
+_pipelines: dict[tuple, Pipeline] = {}
 _lock = threading.Lock()
 
 

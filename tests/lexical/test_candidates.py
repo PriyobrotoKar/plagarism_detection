@@ -20,13 +20,26 @@ def synthetic():
 def test_candidate_recall_and_reduction_on_synthetic_cohort(synthetic):
     """Objective O2: candidate recall >= 99 % while discarding most pairs (threshold only, no top-k)."""
     cohort, truth, _ = synthetic
-    result = generate_candidates(cohort, LexicalConfig(candidate_top_k=0))
+    result = generate_candidates(cohort, LexicalConfig(candidate_top_k=0, candidate_top_k_per_submission=0))
     found = {(p.a, p.b) for p in result.candidates}
     recall = len(truth & found) / len(truth)
     assert recall >= 0.99, sorted(truth - found)
     assert result.reduction_ratio >= 0.95
     assert result.stats["n_pairs_total"] == 140 * 139 // 2
 
+
+
+def test_candidate_floor_grows_with_cohort(synthetic):
+    """Pairs below the score threshold are kept up to max(top_k, per_submission * n), whichever is larger."""
+    cohort, _, _ = synthetic
+    only_score = len(generate_candidates(cohort, LexicalConfig(candidate_top_k=0, candidate_top_k_per_submission=0)).candidates)
+    fixed = len(generate_candidates(cohort, LexicalConfig(candidate_top_k=300, candidate_top_k_per_submission=0,
+                                                          candidate_min_score=1.0)).candidates)
+    scaled = len(generate_candidates(cohort, LexicalConfig(candidate_top_k=300, candidate_top_k_per_submission=5,
+                                                           candidate_min_score=1.0)).candidates)
+    assert fixed == 300
+    assert scaled == 5 * 140  # 700 > 300
+    assert only_score < scaled
 
 def test_plagiarised_pairs_rank_at_the_top(synthetic):
     """All planted pairs rank within the top 1.25 x |truth| of 9,730 pairs.

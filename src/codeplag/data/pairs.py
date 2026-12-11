@@ -25,7 +25,7 @@ def build_pairs(
     excluded: set[tuple[str, str]] | None = None,
 ) -> list[Pair]:
     by_id = {p.id: p for p in programs}
-    excluded = {tuple(sorted(k)) for k in (excluded or set())}
+    excluded = {(min(k), max(k)) for k in (excluded or set())}
     pairs: dict[tuple[str, str], Pair] = {}
 
     def add(pair: Pair) -> bool:
@@ -44,7 +44,7 @@ def build_pairs(
             add(Pair(p.family_id, p.id, 1, OBFUSCATED, p.problem_id, p.problem_id, transforms=list(p.transforms)))
     for pair in annotated or []:
         add(pair)
-    positives_per_split = defaultdict(int)
+    positives_per_split: defaultdict[str, int] = defaultdict(int)
     for pair in pairs.values():
         positives_per_split[pair.split] += 1
 

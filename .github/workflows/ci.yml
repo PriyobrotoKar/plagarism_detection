@@ -23,6 +23,8 @@ jobs:
           pip install -e ".[parse,ml,api,dev]"
       - name: Lint
         run: ruff check src scripts backend tests
+      - name: Type check
+        run: mypy
       - name: Tests
         run: pytest -q
 

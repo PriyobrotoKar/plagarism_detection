@@ -40,7 +40,7 @@ def obfuscate(
     ids = list(allowed or TRANSFORMS)
     rng.shuffle(ids)
     original_broken = Source(source, language).has_errors()
-    current, applied = source, []
+    current, applied = source, list[str]()
     for tid in ids:
         if len(applied) == n:
             break

@@ -6,7 +6,8 @@ the cost is proportional to the number of shared fingerprints, not to n^2 * m.
 
 A pair becomes a candidate for the expensive stages if
   * max(S_lex, C(a->b), C(b->a)) >= ``candidate_min_score``, or
-  * it is among the ``candidate_top_k`` highest-scoring pairs.
+  * it is among the ``max(candidate_top_k, candidate_top_k_per_submission * n)`` highest-scoring pairs
+    (a floor that grows with the cohort, so large classes are not starved of candidates).
 """
 
 from __future__ import annotations
@@ -86,10 +87,11 @@ def generate_candidates(cohort: Cohort, config: LexicalConfig | None = None) -> 
         scored.append((max(s_lex, c_ab, c_ba), a, b))
     scored.sort(key=lambda t: (-t[0], t[1], t[2]))
 
+    top_k = max(config.candidate_top_k, config.candidate_top_k_per_submission * index.n)
     selected = [
         (a, b)
         for rank, (score, a, b) in enumerate(scored)
-        if score >= config.candidate_min_score or rank < config.candidate_top_k
+        if score >= config.candidate_min_score or rank < top_k
     ]
     candidates = []
     for a, b in selected:
